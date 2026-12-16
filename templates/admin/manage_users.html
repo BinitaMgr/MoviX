@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Users — Movix Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #8b3dff;
+      --bg-dark: #0a0a0a;
+      --bg-card: #161616;
+      --bg-hover: #222222;
+      --text-primary: #ffffff;
+      --text-secondary: #a3a3a3;
+      --border: #262626;
+      --radius: 12px;
+      --radius-lg: 18px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius-lg);
+    }
+
+    .nav-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      cursor: pointer;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 500;
+      transition: var(--transition, all 0.3s ease);
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--text-primary);
+    }
+
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      font-size: 16px;
+      color: #fff;
+      text-decoration: none;
+
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 3vw, 3.4rem);
+      line-height: 1.05;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 18px 35px rgba(0, 0, 0, .12);
+      position: relative;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .btn-back-top {
+      margin-left: 1015px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-back-top:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn-back-top:active {
+      transform: translateY(0);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      text-align: left;
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, .03);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      transition: .2s ease;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, .04);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .btn-danger {
+      background: #f87171;
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .05);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: min(540px, 100%);
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+      padding: 28px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      display: grid;
+      gap: 16px;
+    }
+
+    .modal-body label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .modal-body input,
+    .modal-body select {
+      width: 100%;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .status-select {
+      display: inline-flex;
+      width: 100%;
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, .04);
+      transition: all .2s ease;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .02);
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .status-select:hover {
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .status-select:focus,
+    .status-select:active {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(139, 61, 255, .22);
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .status-select option {
+      background: var(--bg-card) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .modal-body select.status-select {
+      color: var(--text-primary);
+    }
+
+    .status-active {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: #34d399;
+      color: #34d399;
+    }
+
+    .status-pending {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+
+    .status-blocked {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: #f87171;
+      color: #f87171;
+    }
+
+    .badge.active {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .badge.inactive {
+      background: rgba(248, 113, 113, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+
+    .badge.pending {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .badge.blocked {
+      background: rgba(239, 68, 68, 0.14);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+
+    .messages {
+      margin-bottom: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .message {
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      font-size: 14px;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, .12);
+      color: #d9f99d;
+      border-color: rgba(34, 197, 94, .25);
+    }
+
+    .message.error {
+      background: rgba(248, 113, 113, .12);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, .25);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .table-wrap {
+        overflow-x: scroll;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <!-- Navigation -->
+    <header class="nav">
+      <div class="nav-content">
+        <a class="logo" href="{{ url_for('admin_dashboard') }}">
+          <span>Mo</span>Vix Admin
+        </a>
+
+        <div class="nav-links">
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+          <a class="active" href="{{ url_for('manage_users_page') }}">Users</a>
+          <a href="{{ url_for('manage_movies_page') }}">Movies</a>
+          <a href="{{ url_for('manage_reviews_page') }}">Reviews</a>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 20H6a2 2 0 01-2-2V6a2 2 0 012-2h7" />
+          </svg>
+          <span>Logout</span>
+        </a>
+      </div>
+    </header><br><br>
+
+    <div class="hero">
+      <div>
+        <h1>Manage Users</h1>
+        <p>Review accounts, update roles, and keep the platform secure by managing user access from here.</p>
+      </div>
+
+    </div>
+
+    <div class="messages">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="message {{ category }}">{{ message }}</div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>User Directory</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>S.N.</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created on</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable">
+            {% for user in users %}
+            <tr>
+              <td>{{ loop.revindex }}</td>
+              <td>{{ user.first_name }} {{ user.last_name }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role }}</td>
+              <td>
+                <span class="badge {{ (user.status or 'Active')|lower }}">
+                  {{ user.status or 'Active' }}
+                </span>
+              </td>
+              <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else '—' }}</td>
+              <td>
+                <form action="{{ url_for('admin_toggle_user_status', user_id=user.id) }}" method="POST" style="margin: 0; display: inline-block;">
+                  {% if (user.status or 'Active') == 'Inactive' %}
+                  <button type="submit" class="btn" style="padding: 6px 14px; font-size: 12px; height: 32px; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.3); color: #34d399; cursor: pointer;" title="Set status to Active">
+                    Activate
+                  </button>
+                  {% else %}
+                  <button type="submit" class="btn" style="padding: 6px 14px; font-size: 12px; height: 32px; background: rgba(248, 113, 113, 0.15); border: 1px solid rgba(248, 113, 113, 0.3); color: #f87171; cursor: pointer;" title="Set status to Inactive">
+                    Deactivate
+                  </button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div><br>
+      <button type="button" class="btn-back-top" onclick="scrollToTop()" title="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+        <span>Back to top</span>
+      </button>
+    </section>
+
+    <footer style="margin-top: 28px; text-align: center; color: var(--text-secondary); font-size: 13px;">© 2026 Movix
+      Admin
+    </footer>
+  </div>
+
+  <script>
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+
+</html>

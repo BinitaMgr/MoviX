@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Movies — Movix Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #8b3dff;
+            --bg-dark: #0a0a0a;
+            --bg-card: #161616;
+            --bg-hover: #222222;
+            --text-primary: #ffffff;
+            --text-secondary: #a3a3a3;
+            --border: #262626;
+            --radius: 12px;
+            --radius-lg: 18px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px 24px 40px;
+        }
+
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(10, 10, 10, 0.96);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: var(--radius-lg);
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            cursor: pointer;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: var(--transition, all 0.3s ease);
+        }
+
+        .nav-links a.active,
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            font-size: 16px;
+            color: #fff;
+            text-decoration: none;
+
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: start;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 3vw, 3.4rem);
+            line-height: 1.05;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: 0 18px 35px rgba(0, 0, 0, .12);
+            position: relative;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        .panel-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .form-grid.full {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .04);
+            color: var(--text-primary);
+            padding: 14px 16px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 999px;
+            transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .icon-btn {
+            min-width: 42px;
+            width: 42px;
+            padding: 10px;
+            border-radius: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b3dff, #5b30d6);
+            color: white;
+            box-shadow: 0 16px 30px rgba(139, 61, 255, .18);
+        }
+
+        .btn-secondary {
+            background: #8b3dff;
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 16px 30px rgba(239, 68, 68, .18);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, .16);
+        }
+
+        .action-cell {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .action-cell form {
+            margin: 0;
+        }
+
+        .action-cell .btn {
+            padding: 10px;
+            min-width: 42px;
+            width: 42px;
+            height: 42px;
+        }
+
+        .action-cell .btn:hover {
+            transform: translateY(-1px) scale(1.05);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th,
+        td {
+            padding: 16px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(20, 240, 42, 0.05);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: default;
+        }
+
+        .badge.published {
+            background: rgba(34, 197, 94, .12);
+            color: #22c55e;
+        }
+
+        .badge.draft {
+            background: rgba(245, 158, 11, .12);
+            color: #f59e0b;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .message.success {
+            background: rgba(34, 197, 94, .12);
+            color: #d9f99d;
+        }
+
+        .message.error {
+            background: rgba(248, 113, 113, .12);
+            color: #fecaca;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 100;
+            padding: 24px 20px 20px;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            width: min(760px, 100%);
+            max-height: calc(100vh - 60px);
+            overflow-y: auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-card h2 {
+            margin: 0 0 18px;
+            font-size: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Status select */
+        #status,
+        #modalStatus {
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        /* Published selected */
+        #status.published,
+        #modalStatus.published {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+            border: 1px solid #22c55e;
+        }
+
+        /* Draft selected */
+        #status.draft,
+        #modalStatus.draft {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid #f59e0b;
+        }
+
+        .btn-back-top {
+            margin-left: 1015px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-back-top:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-back-top:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <!-- Navigation -->
+        <header class="nav">
+            <div class="nav-content">
+                <a class="logo" href="{{ url_for('admin_dashboard') }}">
+                    <span>Mo</span>Vix Admin
+                </a>
+
+                <div class="nav-links">
+                    <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                    <a href="{{ url_for('manage_users_page') }}">Users</a>
+                    <a class="active" href="{{ url_for('manage_movies_page') }}">Movies</a>
+                    <a href="{{ url_for('manage_reviews_page') }}">Reviews</a>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H9" />
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M13 20H6a2 2 0 01-2-2V6a2 2 0 012-2h7" />
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </header><br><br>
+
+        <div class="hero">
+            <div>
+                <h1>Manage the movie catalogue</h1>
+                <p style="color: var(--text-secondary); max-width: 700px; line-height:1.7;">
+                    Add new admin movies, review the published catalogue, and keep your movie collection up to date for
+                    users.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Movie catalogue</h2>
+                <div class="panel-header-actions">
+                    <span class="badge published">{{ movies|length }} movies</span>
+                    <button type="button" class="btn btn-primary" style="width: 140px; height: 45px;"
+                        onclick="openAddModal()">
+                        + Add movie
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Genre</th>
+                            <th>Year</th>
+                            <th>Language</th>
+                            <th>Status</th>
+                            <th>Added</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movie in movies %}
+                        <tr>
+                            <td>{{ movie.title }}</td>
+                            <td>{{ movie.genre or '—' }}</td>
+                            <td>{{ movie.year or '—' }}</td>
+                            <td>{{ movie.language or '—' }}</td>
+                            <td>
+                                <span class="badge {{ movie.status|lower }}">
+                                    {{ movie.status }}
+                                </span>
+                            </td>
+                            <td>{{ movie.created_at.strftime('%Y-%m-%d') if movie.created_at else '—' }}</td>
+                            <td class="action-cell">
+                                <button type="button" class="btn btn-secondary icon-btn" aria-label="Edit movie"
+                                    title="Edit movie" data-movie='{{ {
+                                            "id": movie.id,
+                                            "title": movie.title|default(''),
+                                            "rating": movie.rating or 0,
+                                            "genre": movie.genre|default(''),
+                                            "year": movie.year or '',
+                                            "language": movie.language|default(''),
+                                            "popularity": movie.popularity or 0,
+                                            "mood": movie.mood|default(''),
+                                            "description": movie.description|default(''),
+                                            "poster": movie.poster|default(''),
+                                            "status": movie.status|default(' Published') }|tojson }}'
+                                    onclick="editMovieFromButton(this)">
+                                    ✏️
+                                </button>
+                                <form action="{{ url_for('admin_delete_movie', movie_id=movie.id) }}" method="POST"
+                                    style="display:inline;" onsubmit="return confirm('Delete this movie?');">
+                                    <button type="submit" class="btn btn-danger icon-btn" aria-label="Delete movie"
+                                        title="Delete movie">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align:center; color: var(--text-secondary);">
+                                No movies found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div><br>
+
+            <button type="button" class="btn-back-top" onclick="scrollToTop()" title="Back to top">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                </svg>
+                <span>Back to top</span>
+            </button>
+        </section>
+        <footer style="margin-top: 28px; text-align: center; color: var(--text-secondary); font-size: 13px;">© 2026
+            Movix
+            Admin
+        </footer>
+    </div>
+
+    <div class="modal-backdrop" id="movieFormModal">
+        <div class="modal-card">
+            <button class="modal-close" type="button" onclick="closeMovieModal()">×</button>
+            <h2 id="movieModalTitle">Add new movie</h2>
+            <form action="{{ url_for('admin_add_movie') }}" method="POST" id="movieForm">
+                <input type="hidden" id="modalMovieId" name="movie_id" value="" />
+                <div class="form-grid">
+                    <div>
+                        <label for="modalTitle">Title</label>
+                        <input type="text" id="modalTitle" name="title" required />
+                    </div>
+                    <div>
+                        <label for="modalRating">Rating</label>
+                        <input type="number" step="0.1" min="0" max="10" id="modalRating" name="rating" />
+                    </div>
+                    <div>
+                        <label for="modalGenre">Genre</label>
+                        <input type="text" id="modalGenre" name="genre" />
+                    </div>
+                    <div>
+                        <label for="modalYear">Year</label>
+                        <input type="number" min="1800" max="2100" id="modalYear" name="year" />
+                    </div>
+                    <div>
+                        <label for="modalLanguage">Language</label>
+                        <input type="text" id="modalLanguage" name="language" placeholder="English, Nepali, Korean" />
+                    </div>
+                    <div>
+                        <label for="modalMood">Mood</label>
+                        <input type="text" id="modalMood" name="mood" placeholder="Thrilling, Romantic" />
+                    </div>
+                    <div>
+                        <label for="modalPopularity">Popularity</label>
+                        <input type="number" step="0.1" min="0" id="modalPopularity" name="popularity" />
+                    </div>
+                    <div>
+                        <label for="modalStatus">Status</label>
+                        <select id="modalStatus" name="status">
+                            <option value="Published">Published</option>
+                            <option value="Draft">Draft</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid full" style="margin-top: 18px;">
+                    <div>
+                        <label for="modalPoster">Poster URL</label>
+                        <input type="url" id="modalPoster" name="poster" placeholder="https://..." />
+                    </div>
+                    <div>
+                        <label for="modalDescription">Description</label>
+                        <textarea id="modalDescription" name="description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeMovieModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="modalSubmitButton">Add movie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Back to top button
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Movie modal
+        const movieModal = document.getElementById('movieFormModal');
+        const modalTitleInput = document.getElementById('modalTitle');
+        const modalRatingInput = document.getElementById('modalRating');
+        const modalGenreInput = document.getElementById('modalGenre');
+        const modalYearInput = document.getElementById('modalYear');
+        const modalLanguageInput = document.getElementById('modalLanguage');
+        const modalMoodInput = document.getElementById('modalMood');
+        const modalPopularityInput = document.getElementById('modalPopularity');
+        const modalDescriptionInput = document.getElementById('modalDescription');
+        const modalPosterInput = document.getElementById('modalPoster');
+        const modalStatusInput = document.getElementById('modalStatus');
+        const modalMovieIdInput = document.getElementById('modalMovieId');
+        const movieModalTitle = document.getElementById('movieModalTitle');
+
+        const modalSubmitButton = document.getElementById('modalSubmitButton');
+
+        function openAddModal() {
+            resetModalFields();
+            movieModalTitle.textContent = 'Add new movie';
+            modalSubmitButton.textContent = 'Add movie';
+            movieModal.classList.add('active');
+        }
+
+        function editMovieFromButton(button) {
+            const movieData = JSON.parse(button.dataset.movie || '{}');
+            modalMovieIdInput.value = movieData.id || '';
+            modalTitleInput.value = movieData.title || '';
+            modalRatingInput.value = movieData.rating || '';
+            modalGenreInput.value = movieData.genre || '';
+            modalYearInput.value = movieData.year || '';
+            modalLanguageInput.value = movieData.language || '';
+            modalMoodInput.value = movieData.mood || '';
+            modalPopularityInput.value = movieData.popularity || '';
+            modalDescriptionInput.value = movieData.description || '';
+            modalPosterInput.value = movieData.poster || '';
+            modalStatusInput.value = movieData.status || 'Published';
+            updateStatusColor(modalStatusInput);
+
+            movieModalTitle.textContent = 'Update movie';
+            modalSubmitButton.textContent = 'Update movie';
+            movieModal.classList.add('active');
+        }
+
+        function closeMovieModal() {
+            movieModal.classList.remove('active');
+            resetModalFields();
+        }
+
+        function resetModalFields() {
+            modalMovieIdInput.value = '';
+            modalTitleInput.value = '';
+            modalRatingInput.value = '';
+            modalGenreInput.value = '';
+            modalYearInput.value = '';
+            modalLanguageInput.value = '';
+            modalMoodInput.value = '';
+            modalPopularityInput.value = '';
+            modalDescriptionInput.value = '';
+            modalPosterInput.value = '';
+            modalStatusInput.value = 'Published';
+            updateStatusColor(modalStatusInput);
+            movieModalTitle.textContent = 'Add new movie';
+            modalSubmitButton.textContent = 'Add movie';
+        }
+
+        document.addEventListener('click', (event) => {
+            if (event.target === movieModal) {
+                closeMovieModal();
+            }
+        });
+
+
+        function updateStatusColor(select) {
+            select.classList.remove("published", "draft");
+
+            if (select.value === "Published") {
+                select.classList.add("published");
+            } else {
+                select.classList.add("draft");
+            }
+        }
+
+        const modalStatus = document.getElementById("modalStatus");
+
+        updateStatusColor(modalStatus);
+
+        modalStatus.addEventListener("change", () => updateStatusColor(modalStatus));
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,639 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+
+/* =========================
+   BODY
+========================= */
+body {
+    background: #050505;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+
+    color: #ffffff;
+}
+
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+.container {
+    display: flex;
+
+    width: 88%;
+    max-width: 900px;
+
+    height: 540px;
+    min-height: 540px;
+
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    background: #111111;
+
+    border: 1px solid #292929;
+
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.75);
+
+    transition: 0.3s ease;
+}
+
+
+/* SUBTLE HOVER */
+.container:hover {
+    transform: scale(1.005);
+}
+
+
+/* =========================
+   LEFT SECTION
+========================= */
+.left-section {
+    width: 50%;
+
+    position: relative;
+
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, 0.55),
+            rgba(0, 0, 0, 0.75)
+        ),
+        url("../static/images/lo.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* EXTRA DARK OVERLAY */
+.left-section::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(0, 0, 0, 0.15),
+            rgba(0, 0, 0, 0.65)
+        );
+
+    pointer-events: none;
+}
+
+
+/* =========================
+   LOGO
+========================= */
+.logo-img {
+    position: absolute;
+
+    top: 30px;
+    left: 30px;
+
+    width: 105px;
+    height: auto;
+
+    cursor: pointer;
+
+    z-index: 2;
+}
+
+
+/* =========================
+   WELCOME SECTION
+========================= */
+.welcome {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 85%;
+
+    text-align: center;
+
+    color: #ffffff;
+
+    z-index: 2;
+}
+
+
+/* WELCOME TITLE */
+.welcome h2 {
+    max-width: 330px;
+
+    margin: 0 auto 15px;
+
+    font-size: 29px;
+
+    font-weight: 600;
+
+    line-height: 1.3;
+
+    color: #ffffff;
+}
+
+
+/* WELCOME DESCRIPTION */
+.welcome p {
+    font-size: 14px;
+
+    line-height: 1.6;
+
+    margin-bottom: 25px;
+
+    color: #c7c7c7;
+}
+
+
+/* =========================
+   LEFT BUTTON
+========================= */
+.welcome button {
+    padding: 11px 38px;
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    backdrop-filter: blur(5px);
+
+    color: #ffffff;
+
+    font-size: 15px;
+
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+
+/* LEFT BUTTON HOVER */
+.welcome button:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #7b2cff,
+            #b44cff
+        );
+
+    border-color: transparent;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 10px 25px rgba(139, 61, 255, 0.35);
+}
+
+
+/* =========================
+   RIGHT SECTION
+========================= */
+.right-section {
+    width: 50%;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    padding: 30px 40px;
+
+    background: #111111;
+}
+
+
+/* =========================
+   FORM BOX
+========================= */
+.form-box {
+    width: 100%;
+
+    max-width: 430px;
+}
+
+
+/* FORM TITLE */
+.form-box h1 {
+    text-align: center;
+
+    font-size: 27px;
+
+    font-weight: 600;
+
+    margin-bottom: 25px;
+
+    color: #ffffff;
+}
+
+
+/* =========================
+   ROW
+========================= */
+.row {
+    display: flex;
+
+    gap: 15px;
+}
+
+
+/* =========================
+   INPUTS
+========================= */
+input {
+    width: 100%;
+
+    padding: 11px 14px;
+
+    margin-bottom: 16px;
+
+    background: #1b1b1b;
+
+    color: #ffffff;
+
+    border: 1px solid #3a3a3a;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: all 0.3s ease;
+}
+
+
+/* INPUT PLACEHOLDER */
+input::placeholder {
+    color: #888888;
+}
+
+
+/* INPUT FOCUS */
+input:focus {
+    border-color: #9b4dff;
+
+    background: #202020;
+
+    box-shadow:
+        0 0 0 3px rgba(155, 77, 255, 0.12);
+}
+
+
+/* =========================
+   PASSWORD
+========================= */
+.password {
+    position: relative;
+
+    width: 100%;
+}
+
+
+.password input {
+    padding-right: 45px;
+}
+
+
+.password i {
+    position: absolute;
+
+    right: 15px;
+    top: 18px;
+
+    transform: translateY(-50%);
+
+    color: #888888;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+
+.password i:hover {
+    color: #b56cff;
+}
+
+
+/* =========================
+   PASSWORD BOX
+========================= */
+.password-box {
+    position: relative;
+
+    width: 100%;
+}
+
+
+.password-box input {
+    width: 100%;
+
+    padding-right: 45px;
+}
+
+
+.password-box i {
+    position: absolute;
+
+    right: 15px;
+    top: 18px;
+
+    transform: translateY(-50%);
+
+    color: #888888;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+
+.password-box i:hover {
+    color: #b56cff;
+}
+
+
+/* =========================
+   SIGNUP BUTTON
+========================= */
+.signup-btn {
+    width: 100%;
+
+    padding: 11px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7b2cff,
+            #b44cff
+        );
+
+    color: #ffffff;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+
+/* SIGNUP BUTTON HOVER */
+.signup-btn:hover {
+    transform: translateY(-2px);
+
+    background:
+        linear-gradient(
+            135deg,
+            #8d3cff,
+            #c45aff
+        );
+
+    box-shadow:
+        0 8px 22px rgba(139, 61, 255, 0.35);
+}
+
+
+/* BUTTON ACTIVE */
+.signup-btn:active {
+    transform: translateY(0);
+}
+
+
+/* =========================
+   ERROR TEXT
+========================= */
+.error-text {
+    color: #ff6262;
+
+    margin: -7px 0 16px;
+
+    font-size: 13px;
+
+    min-height: 18px;
+}
+
+
+/* =========================
+   BOTTOM TEXT
+========================= */
+.bottom-text {
+    text-align: center;
+
+    margin-top: 15px;
+
+    color: #888888;
+
+    font-size: 13px;
+}
+
+
+.bottom-text a {
+    color: #ad5cff;
+
+    text-decoration: none;
+
+    font-weight: 500;
+
+    transition: 0.3s;
+}
+
+
+.bottom-text a:hover {
+    color: #c984ff;
+
+    text-decoration: underline;
+}
+
+
+/* =========================
+   RESPONSIVE - TABLET
+========================= */
+@media (max-width: 768px) {
+
+    body {
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+
+        height: auto;
+
+        min-height: auto;
+
+        flex-direction: column;
+
+        max-width: 500px;
+    }
+
+
+    .left-section,
+    .right-section {
+        width: 100%;
+    }
+
+
+    /* LEFT IMAGE */
+    .left-section {
+        height: 260px;
+    }
+
+
+    /* LOGO */
+    .logo-img {
+        top: 25px;
+
+        left: 25px;
+
+        width: 95px;
+    }
+
+
+    /* WELCOME */
+    .welcome {
+        top: 55%;
+    }
+
+
+    .welcome h2 {
+        font-size: 26px;
+    }
+
+
+    .welcome p {
+        font-size: 13px;
+
+        margin-bottom: 20px;
+    }
+
+
+    /* RIGHT */
+    .right-section {
+        padding: 35px 25px;
+    }
+
+
+    /* ROW */
+    .row {
+        flex-direction: column;
+
+        gap: 0;
+    }
+
+
+    /* TITLE */
+    .form-box h1 {
+        font-size: 25px;
+    }
+}
+
+
+/* =========================
+   RESPONSIVE - MOBILE
+========================= */
+@media (max-width: 480px) {
+
+    body {
+        padding: 15px;
+    }
+
+
+    .container {
+        border-radius: 15px;
+    }
+
+
+    /* LEFT */
+    .left-section {
+        height: 230px;
+    }
+
+
+    /* LOGO */
+    .logo-img {
+        top: 20px;
+
+        left: 20px;
+
+        width: 85px;
+    }
+
+
+    /* WELCOME */
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+
+    .welcome p {
+        font-size: 12px;
+
+        line-height: 1.5;
+    }
+
+
+    /* RIGHT */
+    .right-section {
+        padding: 30px 20px;
+    }
+
+
+    /* FORM TITLE */
+    .form-box h1 {
+        font-size: 23px;
+
+        margin-bottom: 22px;
+    }
+
+
+    /* INPUT */
+    input {
+        padding: 11px 12px;
+
+        font-size: 13px;
+    }
+
+
+    /* BUTTON */
+    .signup-btn {
+        padding: 11px;
+
+        font-size: 15px;
+    }
+
+
+    /* BOTTOM */
+    .bottom-text {
+        font-size: 12px;
+    }
+}
+

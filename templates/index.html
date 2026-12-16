@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Movix — Premium Movie Recommendations</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="/static/index.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- =========================
+         NAVIGATION
+    ========================== -->
+
+    <nav class="nav">
+
+        <div class="nav-content">
+
+            <a href="#" style="text-decoration:none;" onclick="window.scrollTo({
+                   top:0,
+                   behavior:'smooth'
+               })">
+
+                <span style="font-size:24px;font-weight:900;">
+                    <span style="color:var(--primary)">Mo</span>Vix
+                </span>
+
+            </a>
+
+            <div class="nav-links">
+
+                <a class="nav-link" href="#trending" onclick="scrollToSection('trending')">
+                    Trending
+                </a>
+
+                <a class="nav-link" href="#genres" onclick="scrollToSection('genres')">
+                    Genres
+                </a>
+
+                <a class="nav-link" href="#recommend" onclick="scrollToSection('recommend')">
+                    Recommend
+                </a>
+
+                <a class="nav-link" href="#watchlist" onclick="scrollToSection('watchlist')">
+                    My List
+                </a>
+
+            </div>
+
+            <div class="nav-actions">
+
+                <!-- USER PROFILE DROPDOWN -->
+                <div class="user-dropdown" id="userDropdown">
+
+                    <!-- USER BUTTON -->
+                    <button type="button" class="user-profile-btn" onclick="toggleUserMenu(event)">
+
+                        <!-- PROFILE PHOTO -->
+                        <div class="user-avatar">
+
+                            {% if user and user.avatar %}
+
+                            <img src="{{ user.avatar }}" alt="{{ user.first_name }} {{ user.last_name }}">
+
+                            {% else %}
+
+                            <span class="avatar-fallback">
+                                {{ user.first_name[0] | upper }}
+                                {{ user.last_name[0] | upper }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- FIRST NAME + LAST NAME -->
+                        <span class="user-name">
+
+                            {{ user.first_name }}
+                            {{ user.last_name }}
+
+                        </span>
+
+
+                        <!-- ARROW -->
+                        <span class="user-arrow">
+                            ▾
+                        </span>
+
+                    </button>
+
+
+                    <!-- DROPDOWN -->
+                    <div class="dropdown-menu" id="dropdownMenu">
+
+                        <!-- USER HEADER -->
+                        <div class="dropdown-user-header">
+
+                            <div class="dropdown-avatar">
+
+                                {% if user and user.avatar %}
+
+                                <img src="{{ user.avatar }}" alt="{{ user.first_name }} {{ user.last_name }}">
+
+                                {% else %}
+
+                                <span class="avatar-fallback">
+                                    {{ user.first_name[0] | upper }}
+                                    {{ user.last_name[0] | upper }}
+                                </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="dropdown-user-name">
+
+                                <strong>
+                                    {{ user.first_name }}
+                                    {{ user.last_name }}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="dropdown-divider"></div>
+
+
+                        <!-- PROFILE -->
+                        <a href="{{ url_for('profile_page') }}" class="dropdown-item">
+
+                            <span class="dropdown-icon">
+                                👤
+                            </span>
+
+                            <span>
+                                Profile
+                            </span>
+
+                        </a>
+
+
+                        <!-- LOGOUT -->
+                        <a href="{{ url_for('logout') }}" class="dropdown-item logout-item">
+
+                            <span class="dropdown-icon">
+                                🚪
+                            </span>
+
+                            <span>
+                                Logout
+                            </span>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Toast -->
+
+    <div class="toast-container" id="toastContainer">
+    </div>
+
+    <!-- =========================
+         HERO SECTION
+    ========================== -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div>
+
+                <div class="hero-badge">
+
+                    <span style="color:#22c55e;">
+                        ●
+                    </span>
+
+                    Now Streaming
+
+                </div>
+
+                <h1 class="hero-title">
+
+                    Discover Your
+
+                    <br>
+
+                    <span>
+                        Next Favorite
+                    </span>
+
+                    Film
+
+                </h1>
+
+                <p class="hero-desc">
+
+                    Personalized movie recommendations
+                    from a curated collection of cinema's finest.
+
+                    Find the perfect movie
+                    for every mood.
+
+                </p>
+
+                <!-- SEARCH -->
+
+                <div class="search-box">
+
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+
+                    </svg>
+
+                    <input id="heroSearch" class="search-input" type="text" placeholder="Search movies, genres..."
+                        oninput="handleSearch(this.value)">
+
+                    <div id="searchResults" class="search-results">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- HERO CAROUSEL -->
+
+            <div class="hero-carousel-wrapper">
+
+                <div class="hero-carousel">
+
+                    <div class="carousel-track" id="carouselTrack">
+
+                    </div>
+
+                </div>
+
+                <div class="carousel-controls">
+
+                    <button onclick="carouselPrev()" aria-label="Previous">
+
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M15 18l-6-6 6-6" />
+
+                        </svg>
+
+                    </button>
+
+                    <button onclick="carouselNext()" aria-label="Next">
+
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M9 18l6-6-6-6" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+    <!-- =========================
+     TRENDING
+========================= -->
+
+    <section id="trending" class="section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2 class="section-title">
+                    Trending Now
+                </h2>
+
+                <p class="section-subtitle">
+                    Most popular movies this week
+                </p>
+
+            </div>
+
+            <div class="tabs">
+
+                <button class="tab active" onclick="sortMovies('popularity', this)">
+                    Popular
+                </button>
+
+                <button class="tab" onclick="sortMovies('rating', this)">
+                    Top Rated
+                </button>
+
+                <button class="tab" onclick="sortMovies('year', this)">
+                    Latest
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="movie-scroll" id="trendingGrid">
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+     GENRES
+========================= -->
+
+    <section id="genres" class="section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2 class="section-title">
+                    Browse by Genre
+                </h2>
+
+                <p class="section-subtitle">
+                    Find movies that match your taste
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="genre-list" id="genreChips">
+
+        </div>
+
+        <div class="movie-grid" id="genreGrid">
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+     TOP RATED
+========================= -->
+
+    <section id="top-rated" class="section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2 class="section-title">
+                    Top Rated
+                </h2>
+
+                <p class="section-subtitle">
+                    Highest rated films of all time
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="movie-grid" id="topRatedGrid">
+
+        </div>
+
+    </section>
+    <!-- =========================
+     RECOMMENDATION ENGINE
+========================= -->
+
+    <section id="recommend" class="section">
+
+        <div class="section-header" style="justify-content:center;text-align:center;">
+
+            <div>
+
+                <h2 class="section-title" style="font-size:32px;">
+
+                    Get Personalized Recommendations
+
+                </h2>
+
+                <p class="section-subtitle">
+
+                    Tell us your preferences and we'll
+                    find the perfect movie.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="rec-form">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Genre</label>
+
+                    <select class="form-select" id="recGenre">
+
+                        <option value="">
+                            All Genres
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Mood</label>
+
+                    <select class="form-select" id="recMood">
+
+                        <option value="">Any Mood</option>
+                        <option value="excited">Action Packed</option>
+                        <option value="thoughtful">Thought Provoking</option>
+                        <option value="emotional">Emotional</option>
+                        <option value="happy">Feel Good</option>
+                        <option value="scared">Thrilling</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Language</label>
+
+                    <select class="form-select" id="recLanguage">
+
+                        <option value="">
+                            All Languages
+                        </option>
+                        <option value="Korean">
+                            Korean
+                        </option>
+
+                        <option value="Chinese">
+                            Chinese
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Year</label>
+
+                    <select class="form-select" id="recYear">
+
+                        <option value="">
+                            Any Year
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div style="text-align:center;">
+
+                <button class="btn btn-primary" style="padding:14px 32px;font-size:16px;"
+                    onclick="getRecommendations()">
+
+                    Find Movies
+
+                </button>
+
+            </div>
+
+            <div id="recResults" style="display:none;margin-top:40px;">
+
+                <h3 style="font-size:20px;font-weight:700;margin-bottom:20px;">
+
+                    Recommended For You
+
+                    <span id="recCount" style="color:var(--text-muted);font-weight:400;">
+
+                    </span>
+
+                </h3>
+
+                <div class="movie-grid" id="recGrid">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+     WATCHLIST
+========================= -->
+
+    <section id="watchlist" class="section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2 class="section-title">
+
+                    My Watchlist
+
+                </h2>
+
+                <p class="section-subtitle">
+
+                    Movies you want to watch
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="watchlistGrid">
+
+        </div>
+
+    </section>
+
+    <!-- =========================
+     FAVORITES
+========================= -->
+
+    <section id="favorites" class="section">
+
+        <div class="section-header">
+
+            <div>
+
+                <h2 class="section-title">
+
+                    My Favorites
+
+                </h2>
+
+                <p class="section-subtitle">
+
+                    Movies you love
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div id="favGrid">
+
+        </div>
+
+    </section>
+    <!-- =========================
+     MOVIE MODAL
+========================= -->
+
+    <div class="modal-overlay" id="movieModal" onclick="closeModal(event)">
+
+        <div class="modal" onclick="event.stopPropagation()">
+
+            <!-- Poster -->
+
+            <div class="modal-poster" id="modalPoster">
+
+                <button class="modal-close" onclick="closeModalDirect()">
+
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+
+                        <path d="M18 6L6 18M6 6l12 12" />
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+            <!-- Content -->
+
+            <div class="modal-content">
+
+                <div class="modal-tags" id="modalTags">
+
+                </div>
+
+                <h2 class="modal-title" id="modalTitle">
+
+                </h2>
+
+                <div class="modal-meta">
+
+                    <span style="color:#f5c518;font-weight:600;">
+
+                        ★
+                        <span id="modalRating"></span>
+
+                    </span>
+
+                    <span id="modalYear"></span>
+
+                    <span id="modalLang"></span>
+
+                    <span id="modalGenre"></span>
+
+                </div>
+
+                <p class="modal-desc" id="modalDesc">
+
+                </p>
+
+                <!-- Buttons -->
+
+                <div class="modal-actions">
+
+                    <button class="btn btn-primary" id="watchTrailerBtn" onclick="openTrailer()">
+
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+
+                            <polygon points="5,3 19,12 5,21" />
+
+                        </svg>
+
+                        <span id="watchTrailerBtnText">Watch Trailer</span>
+
+                    </button>
+
+                    <button class="btn btn-secondary" id="modalWatchlistBtn" onclick="toggleWatchlistModal()">
+
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+
+                        </svg>
+
+                        <span id="modalWatchlistText">
+
+                            Watchlist
+
+                        </span>
+
+                    </button>
+
+                    <button class="btn btn-secondary" id="modalFavBtn" onclick="toggleFavModal()">
+
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+
+                        </svg>
+
+                        <span id="modalFavText">
+
+                            Favorite
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+                <!-- Reviews -->
+
+                <h3 class="modal-section-title">
+
+                    Reviews
+
+                </h3>
+
+                <div class="reviews-section">
+
+                    <div class="reviews-summary">
+
+                        <span class="reviews-avg" id="reviewsAvg">0.0</span>
+
+                        <div class="reviews-avg-details">
+
+                            <div class="reviews-stars" id="reviewsAvgStars">★★★★★</div>
+
+                            <span class="reviews-count" id="reviewsCount">No reviews yet</span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Write a review -->
+
+                    <div class="review-form" id="reviewForm">
+
+                        <p class="review-form-label">Your rating</p>
+
+                        <div class="star-input" id="starInput">
+                            <span data-value="1">★</span>
+                            <span data-value="2">★</span>
+                            <span data-value="3">★</span>
+                            <span data-value="4">★</span>
+                            <span data-value="5">★</span>
+                        </div>
+
+                        <textarea id="reviewText" class="review-textarea" rows="3"
+                            placeholder="Share your thoughts about this movie..."></textarea>
+
+                        <button class="btn btn-primary" id="submitReviewBtn" onclick="submitReview()">
+                            Submit Review
+                        </button>
+
+                        <p class="review-note" id="reviewNote"></p>
+
+                    </div>
+
+                    <!-- Existing reviews -->
+
+                    <div class="review-list" id="reviewList">
+
+                    </div>
+
+                </div>
+
+                <!-- Similar Movies -->
+
+                <h3 class="modal-section-title">
+
+                    Similar Movies
+
+                </h3>
+
+                <div class="similar-grid" id="modalSimilar">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+     TRAILER MODAL
+========================= -->
+
+    <div class="trailer-overlay" id="trailerModal" onclick="closeTrailer(event)">
+
+        <div class="trailer-box" onclick="event.stopPropagation()">
+
+            <button class="trailer-close" onclick="closeTrailer()">
+
+                <!-- <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+
+                <path d="M18 6L6 18M6 6l12 12"/>
+
+            </svg> -->
+
+            </button>
+
+            <div class="trailer-frame-wrap" id="trailerFrameWrap">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+     FOOTER
+========================= -->
+
+    <footer class="footer">
+
+        <p>
+
+            © 2026 Movix. All rights reserved.
+
+        </p>
+
+    </footer>
+    <script>
+
+        // =========================
+        //    JAVASCRIPT STARTS HERE
+        // =========================
+        // ==========================================
+        // GLOBAL STATE
+        // ==========================================
+
+        const currentUserId = JSON.parse('{{ (user.id if user and user.id else 0) | tojson }}');
+        let movies = [];
+
+        let watchlist =
+            JSON.parse('{{ (user_watchlist | tojson) if user_watchlist is defined and user_watchlist else "[]" }}').map(Number);
+
+        let favorites =
+            JSON.parse('{{ (user_favorites | tojson) if user_favorites is defined and user_favorites else "[]" }}').map(Number);
+
+        let currentMovieId = null;
+
+        let carouselIndex = 0;
+        let carouselTimer = null;
+        let carouselMovies = [];
+
+        // ==========================================
+        // SAVE STATE
+        // ==========================================
+
+        function saveState() {
+
+            if (currentUserId) {
+                localStorage.setItem(
+                    `movix_watchlist_${currentUserId}`,
+                    JSON.stringify(watchlist)
+                );
+
+                localStorage.setItem(
+                    `movix_favorites_${currentUserId}`,
+                    JSON.stringify(favorites)
+                );
+            }
+
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (!event.key || !currentUserId) {
+                return;
+            }
+
+            if (event.key === `movix_watchlist_${currentUserId}` || event.key === `movix_favorites_${currentUserId}`) {
+                watchlist = JSON.parse(localStorage.getItem(`movix_watchlist_${currentUserId}`) || '[]');
+                favorites = JSON.parse(localStorage.getItem(`movix_favorites_${currentUserId}`) || '[]');
+
+                renderWatchlist();
+                renderFavorites();
+                renderTrending();
+                renderTopRated();
+            }
+        });
+
+        // ==========================================
+        // TOAST
+        // ==========================================
+
+        function showToast(message) {
+
+            const container =
+                document.getElementById("toastContainer");
+
+            const toast =
+                document.createElement("div");
+
+            toast.className = "toast";
+
+            toast.innerHTML =
+                `<span style="color:var(--primary)">✓</span>
+         <span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+
+                toast.remove();
+
+            }, 2500);
+
+        }
+
+        // ==========================================
+        // SCROLL
+        // ==========================================
+
+        function scrollToSection(id) {
+
+            const section =
+                document.getElementById(id);
+
+            if (section) {
+
+                section.scrollIntoView({
+
+                    behavior: "smooth"
+
+                });
+
+            }
+
+        }
+
+        let lastRecommendations = [];
+
+        // ==========================================
+        // FIND MOVIE
+        // ==========================================
+
+        function getMovie(id) {
+
+            return movies.find(movie => movie.id == id) || lastRecommendations.find(movie => movie.id == id);
+
+        }
+
+        // ==========================================
+        // LOAD MOVIES FROM API
+        // ==========================================
+
+        async function loadMovies() {
+
+            try {
+
+                const response =
+                    await fetch("/api/movies");
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Unable to load movies"
+                    );
+
+                }
+
+                movies =
+                    await response.json();
+
+                initializePage();
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                showToast(
+                    "Failed to load movies."
+                );
+
+            }
+
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+
+        function escapeHtml(str) {
+
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+
+        }
+
+        function posterUrl(movie) {
+
+            if (movie && movie.poster && String(movie.poster).trim() !== "") {
+                return movie.poster;
+            }
+
+            return "/static/images/no-poster.png";
+
+        }
+
+        const GENRE_LIST = [
+            "All", "Action", "Adventure", "Animation", "Comedy", "Crime",
+            "Drama", "Family", "Fantasy", "Horror",
+            "Mystery", "Romance", "Science Fiction",
+            "Thriller"
+        ];
+
+        let currentTrendingSort = "popularity";
+
+        // ==========================================
+        // MOVIE CARD
+        // ==========================================
+
+        function createMovieCard(movie, size) {
+
+            size = size || "medium";
+
+            const inWatchlist = watchlist.includes(movie.id);
+            const inFavorites = favorites.includes(movie.id);
+
+            const year = (movie.year || movie.release_date || "").toString().slice(0, 4);
+            const genreLabel = (movie.genre || movie.genres || "").split(" ").filter(Boolean)[0] || "";
+            const lang = movie.language || movie.original_language || "";
+
+            return `
+        <div class="movie-card ${size}" onclick="openMovieModal(${movie.id})">
+
+            <div class="movie-poster">
+
+                <img
+                    src="${posterUrl(movie)}"
+                    alt="${escapeHtml(movie.title)}"
+                    loading="lazy"
+                    onerror="this.src='/static/images/no-poster.png'">
+
+                <div class="movie-rating">
+                    <span class="star">★</span>${(movie.rating || movie.vote_average || 0).toFixed(1)}
+                </div>
+
+                <div class="movie-actions">
+
+                    <div
+                        class="action-btn ${inWatchlist ? "active" : ""}"
+                        onclick="event.stopPropagation(); toggleWatchlist(${movie.id})"
+                        title="Watchlist">
+                        🔖
+                    </div>
+
+                    <div
+                        class="action-btn ${inFavorites ? "active" : ""}"
+                        onclick="event.stopPropagation(); toggleFavorite(${movie.id})"
+                        title="Favorite">
+                        ♥
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="movie-info">
+                <div class="movie-title">${escapeHtml(movie.title)}</div>
+                <div class="movie-meta">
+                    <span>${year ? year : "N/A"}</span>
+                    ${lang ? `<span>•</span><span style="background:rgba(229,9,20,0.2);color:#ff4d4d;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:700;">${escapeHtml(lang)}</span>` : ""}
+                    ${genreLabel ? `<span>•</span><span>${escapeHtml(genreLabel)}</span>` : ""}
+                </div>
+            </div>
+
+        </div>
+    `;
+
+        }
+
+        // ==========================================
+        // TRENDING
+        // ==========================================
+
+        function renderTrending() {
+
+            let list = [...movies];
+
+            if (currentTrendingSort === "rating") {
+                list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            } else if (currentTrendingSort === "year") {
+                list.sort((a, b) => (b.year || "").localeCompare(a.year || ""));
+            }
+
+            document.getElementById("trendingGrid").innerHTML =
+                list.slice(0, 20).map(m => createMovieCard(m, "small")).join("");
+
+        }
+
+        function sortMovies(criteria, tabEl) {
+
+            currentTrendingSort = criteria;
+
+            document.querySelectorAll("#trending .tab").forEach(t => t.classList.remove("active"));
+
+            if (tabEl) {
+                tabEl.classList.add("active");
+            }
+
+            renderTrending();
+
+        }
+
+        // ==========================================
+        // TOP RATED
+        // ==========================================
+
+        function renderTopRated() {
+
+            const list = [...movies]
+                .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                .slice(0, 10);
+
+            document.getElementById("topRatedGrid").innerHTML =
+                list.map(m => createMovieCard(m, "medium")).join("");
+
+        }
+
+        // ==========================================
+        // GENRE CHIPS
+        // ==========================================
+
+        function renderGenreChips() {
+
+            const container = document.getElementById("genreChips");
+
+            container.innerHTML = GENRE_LIST.map((g, i) => `
+        <div
+            class="genre-chip ${i === 0 ? "active" : ""}"
+            onclick="filterGenre('${g}', this)">
+            ${g}
+        </div>
+    `).join("");
+
+        }
+
+        function filterGenre(genre, chipEl) {
+
+            document.querySelectorAll(".genre-chip").forEach(c => c.classList.remove("active"));
+
+            if (chipEl) {
+                chipEl.classList.add("active");
+            }
+
+            const grid = document.getElementById("genreGrid");
+
+            const filtered = genre === "All"
+                ? movies
+                : movies.filter(m => (m.genre || "").toLowerCase().includes(genre.toLowerCase()));
+
+            grid.innerHTML = filtered.length
+                ? filtered.slice(0, 15).map(m => createMovieCard(m, "medium")).join("")
+                : `<p style="color:var(--text-muted)">No movies found in this genre.</p>`;
+
+        }
+
+        // ==========================================
+        // RECOMMENDATION FORM SELECTS
+        // ==========================================
+
+        function populateSelects() {
+
+            const genreSelect = document.getElementById("recGenre");
+
+            GENRE_LIST.filter(g => g !== "All").forEach(g => {
+                const opt = document.createElement("option");
+                opt.value = g;
+                opt.textContent = g;
+                genreSelect.appendChild(opt);
+            });
+
+            const languages = [...new Set(movies.map(m => m.language).filter(Boolean))].sort();
+            const langSelect = document.getElementById("recLanguage");
+
+            languages.forEach(l => {
+                const opt = document.createElement("option");
+                opt.value = l;
+                opt.textContent = l;
+                langSelect.appendChild(opt);
+            });
+
+            const years = [...new Set(
+                movies.map(m => (m.year || "").toString().slice(0, 4)).filter(Boolean)
+            )].sort().reverse();
+
+            const yearSelect = document.getElementById("recYear");
+
+            years.forEach(y => {
+                const opt = document.createElement("option");
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            });
+
+        }
+
+        // ==========================================
+        // RECOMMENDATION ENGINE
+        // ==========================================
+
+        function formatLanguageName(code) {
+            if (!code) return "";
+            const value = String(code).trim().toLowerCase();
+            const map = {
+                en: "English",
+                es: "Spanish",
+                fr: "French",
+                de: "German",
+                ja: "Japanese",
+                zh: "Chinese",
+                cn: "Chinese",
+                hi: "Hindi",
+                ko: "Korean",
+                ne: "Nepali",
+                it: "Italian",
+                ru: "Russian",
+                pt: "Portuguese",
+                tr: "Turkish",
+                nl: "Dutch",
+                sv: "Swedish",
+                da: "Danish",
+                no: "Norwegian",
+                fi: "Finnish",
+                pl: "Polish",
+                cs: "Czech",
+                hu: "Hungarian",
+                el: "Greek",
+                th: "Thai",
+                id: "Indonesian",
+                he: "Hebrew",
+                ar: "Arabic",
+                fa: "Persian",
+                ur: "Urdu",
+                vi: "Vietnamese"
+            };
+            return map[value] || code;
+        }
+
+        async function getRecommendations() {
+
+            const genre = document.getElementById("recGenre").value;
+            const language = document.getElementById("recLanguage").value;
+            const year = document.getElementById("recYear").value;
+
+            const resultsDiv = document.getElementById("recResults");
+            const grid = document.getElementById("recGrid");
+            const countEl = document.getElementById("recCount");
+
+            try {
+
+                const response = await fetch("/api/recommendations", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ genre, language, year })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    showToast(data.message || "Failed to get recommendations.");
+                    return;
+                }
+
+                const recs = (data.recommendations || []).map(r => ({
+                    id: r.id,
+                    title: r.title,
+                    rating: r.vote_average || r.rating || 0,
+                    genre: r.genres || r.genre || "",
+                    year: (r.year || r.release_date || "").toString().slice(0, 4),
+                    language: r.language || formatLanguageName(r.original_language) || "",
+                    description: r.overview || r.description || "",
+                    poster: r.poster || ""
+                }));
+
+                lastRecommendations = recs;
+
+                countEl.textContent = `(${recs.length})`;
+
+                grid.innerHTML = recs.length
+                    ? recs.map(m => createMovieCard(m, "medium")).join("")
+                    : `<p style="color:var(--text-muted)">No matching movies found. Try different filters.</p>`;
+
+                resultsDiv.style.display = "block";
+                resultsDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+
+            } catch (error) {
+
+                console.error(error);
+                showToast("Failed to get recommendations.");
+
+            }
+
+        }
+
+        // ==========================================
+        // SEARCH
+        // ==========================================
+
+        function handleSearch(query) {
+
+            const container = document.getElementById("searchResults");
+
+            if (!query || query.trim() === "") {
+                container.style.display = "none";
+                container.innerHTML = "";
+                return;
+            }
+
+            const q = query.toLowerCase();
+
+            const results = movies
+                .filter(m => m.title.toLowerCase().includes(q))
+                .slice(0, 8);
+
+            if (results.length === 0) {
+
+                container.innerHTML =
+                    `<div class="search-result-item">No movies found</div>`;
+
+            } else {
+
+                container.innerHTML = results.map(m => `
+            <div
+                class="search-result-item"
+                onclick="selectSearchResult(${m.id})">
+
+                <div
+                    class="search-result-poster"
+                    style="background-image:url('${posterUrl(m)}')">
+                </div>
+
+                <span>
+                    ${escapeHtml(m.title)}
+                    <span style="color:var(--text-muted)">
+                        (${(m.year || "").toString().slice(0, 4)})
+                    </span>
+                </span>
+
+            </div>
+        `).join("");
+
+            }
+
+            container.style.display = "block";
+
+        }
+
+        function selectSearchResult(id) {
+
+            document.getElementById("searchResults").style.display = "none";
+            document.getElementById("heroSearch").value = "";
+
+            openMovieModal(id);
+
+        }
+
+        document.addEventListener("click", (event) => {
+
+            const box = document.querySelector(".search-box");
+
+            if (box && !box.contains(event.target)) {
+                const results = document.getElementById("searchResults");
+                if (results) {
+                    results.style.display = "none";
+                }
+            }
+
+        });
+
+        // ==========================================
+        // WATCHLIST / FAVORITES
+        // ==========================================
+
+        async function apiAdd(endpoint, movieId) {
+
+            try {
+
+                const movieObj = getMovie(movieId);
+                const payload = { movie_id: movieId };
+                if (movieObj) {
+                    payload.title = movieObj.title || "";
+                    payload.poster = movieObj.poster || "";
+                    payload.genre = movieObj.genre || movieObj.genres || "";
+                    payload.year = movieObj.year || movieObj.release_date || "";
+                    payload.language = movieObj.language || movieObj.original_language || "";
+                    payload.rating = movieObj.rating || movieObj.vote_average || 0;
+                    payload.description = movieObj.description || movieObj.overview || "";
+                }
+
+                await fetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+        }
+
+        function toggleWatchlist(id) {
+
+            const idx = watchlist.indexOf(id);
+            const favIdx = favorites.indexOf(id);
+            const wasFavorite = favIdx >= 0;
+
+            const movieObj = getMovie(id);
+            if (movieObj && !movies.some(m => m.id == id)) {
+                movies.push(movieObj);
+            }
+
+            if (idx >= 0) {
+                watchlist.splice(idx, 1);
+                if (wasFavorite) {
+                    favorites.splice(favIdx, 1);
+                }
+                apiAdd("/api/watchlist/remove", id);
+            } else {
+                watchlist.push(id);
+                apiAdd("/api/watchlist", id);
+            }
+
+            saveState();
+            renderWatchlist();
+            renderFavorites();
+            renderTrending();
+            renderTopRated();
+
+            if (idx >= 0) {
+                showToast(wasFavorite ? "Removed from watchlist and favorites" : "Removed from watchlist");
+            } else {
+                showToast("Added to watchlist");
+            }
+
+        }
+
+        function toggleFavorite(id) {
+
+            const idx = favorites.indexOf(id);
+            const watchIdx = watchlist.indexOf(id);
+            const wasWatchlist = watchIdx >= 0;
+
+            const movieObj = getMovie(id);
+            if (movieObj && !movies.some(m => m.id == id)) {
+                movies.push(movieObj);
+            }
+
+            if (idx >= 0) {
+                favorites.splice(idx, 1);
+                if (wasWatchlist) {
+                    watchlist.splice(watchIdx, 1);
+                }
+                apiAdd("/api/favorites/remove", id);
+            } else {
+                favorites.push(id);
+                apiAdd("/api/favorites", id);
+            }
+
+            saveState();
+            renderFavorites();
+            renderWatchlist();
+            renderTrending();
+            renderTopRated();
+
+            if (idx >= 0) {
+                showToast(wasWatchlist ? "Removed from favorites and watchlist" : "Removed from favorites");
+            } else {
+                showToast("Added to favorites");
+            }
+
+        }
+
+        function renderWatchlist() {
+
+            const grid = document.getElementById("watchlistGrid");
+
+            const list = watchlist.map(id => getMovie(id)).filter(Boolean);
+
+            grid.innerHTML = list.length
+                ? `<div class="movie-grid">${list.map(m => createMovieCard(m, "medium")).join("")}</div>`
+                : `<p style="color:var(--text-muted)">Your watchlist is empty. Add movies to see them here.</p>`;
+
+        }
+
+        function renderFavorites() {
+
+            const grid = document.getElementById("favGrid");
+
+            const list = favorites.map(id => getMovie(id)).filter(Boolean);
+
+            grid.innerHTML = list.length
+                ? `<div class="movie-grid">${list.map(m => createMovieCard(m, "medium")).join("")}</div>`
+                : `<p style="color:var(--text-muted)">You haven't favorited any movies yet.</p>`;
+
+        }
+
+        // ==========================================
+        // HERO CAROUSEL (COVERFLOW)
+        // ==========================================
+
+        function initCarousel() {
+
+            carouselMovies = [...movies]
+                .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+                .slice(0, 8);
+
+            const track = document.getElementById("carouselTrack");
+
+            track.innerHTML = carouselMovies.map(m => `
+        <div class="carousel-item" onclick="openMovieModal(${m.id})">
+
+            <img
+                src="${posterUrl(m)}"
+                alt="${escapeHtml(m.title)}"
+                onerror="this.src='/static/images/no-poster.png'">
+
+            <div class="carousel-item-overlay">
+                <h4>${escapeHtml(m.title)}</h4>
+                <span>★ ${(m.rating || 0).toFixed(1)}</span>
+            </div>
+
+        </div>
+    `).join("");
+
+            carouselIndex = 0;
+            updateCarousel();
+
+            if (carouselTimer) {
+                clearInterval(carouselTimer);
+            }
+
+            carouselTimer = setInterval(carouselNext, 5000);
+
+        }
+
+        function updateCarousel() {
+
+            const items = document.querySelectorAll("#carouselTrack .carousel-item");
+            const n = items.length;
+
+            if (n === 0) {
+                return;
+            }
+
+            items.forEach((item, i) => {
+
+                let offset = i - carouselIndex;
+
+                if (offset > n / 2) {
+                    offset -= n;
+                }
+
+                if (offset < -n / 2) {
+                    offset += n;
+                }
+
+                const absOffset = Math.abs(offset);
+                const dir = offset === 0 ? 0 : (offset > 0 ? 1 : -1);
+
+                if (absOffset === 0) {
+
+                    item.style.transform = "translateX(0) translateZ(0) rotateY(0deg)";
+                    item.style.opacity = "1";
+                    item.style.zIndex = 10;
+                    item.style.filter = "brightness(1)";
+
+                } else {
+
+                    item.style.transform =
+                        `translateX(${dir * 170}px) translateZ(-220px) rotateY(${-dir * 35}deg)`;
+                    item.style.opacity = absOffset > 2 ? "0" : "0.55";
+                    item.style.zIndex = 10 - absOffset;
+                    item.style.filter = "brightness(0.5)";
+
+                }
+
+            });
+
+        }
+
+        function carouselNext() {
+
+            if (!carouselMovies.length) {
+                return;
+            }
+
+            carouselIndex = (carouselIndex + 1) % carouselMovies.length;
+            updateCarousel();
+
+        }
+
+        function carouselPrev() {
+
+            if (!carouselMovies.length) {
+                return;
+            }
+
+            carouselIndex = (carouselIndex - 1 + carouselMovies.length) % carouselMovies.length;
+            updateCarousel();
+
+        }
+
+        // ==========================================
+        // MOVIE MODAL
+        // ==========================================
+
+        function openMovieModal(id) {
+
+            const movie = getMovie(id);
+
+            if (!movie) {
+                return;
+            }
+
+            currentMovieId = id;
+
+            document.getElementById("modalPoster").style.backgroundImage =
+                `url('${posterUrl(movie)}')`;
+
+            document.getElementById("modalTitle").textContent = movie.title;
+            document.getElementById("modalRating").textContent = (movie.rating || 0).toFixed(1);
+            document.getElementById("modalYear").textContent = (movie.year || "").toString().slice(0, 4);
+            document.getElementById("modalLang").textContent = (movie.language || "").toUpperCase();
+            document.getElementById("modalGenre").textContent = movie.genre || "";
+            document.getElementById("modalDesc").textContent = movie.description || "No description available.";
+
+            document.getElementById("modalTags").innerHTML =
+                (movie.genre || "")
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 3)
+                    .map(g => `<span class="modal-tag">${escapeHtml(g)}</span>`)
+                    .join("");
+
+            const similar = movies
+                .filter(m => m.id !== id)
+                .slice(0, 6);
+
+            document.getElementById("modalSimilar").innerHTML =
+                similar.map(m => createMovieCard(m, "small")).join("");
+
+            updateModalButtons();
+            renderReviews(id);
+
+            document.getElementById("movieModal").classList.add("active");
+            document.body.style.overflow = "hidden";
+
+        }
+
+        function updateModalButtons() {
+
+            if (currentMovieId == null) {
+                return;
+            }
+
+            const inWatchlist = watchlist.includes(currentMovieId);
+            const inFav = favorites.includes(currentMovieId);
+
+            document.getElementById("modalWatchlistText").textContent =
+                inWatchlist ? "In Watchlist" : "Watchlist";
+
+            document.getElementById("modalFavText").textContent =
+                inFav ? "Favorited" : "Favorite";
+
+            document.getElementById("modalWatchlistBtn").classList.toggle("active", inWatchlist);
+            document.getElementById("modalFavBtn").classList.toggle("active", inFav);
+
+        }
+
+        function toggleWatchlistModal() {
+
+            if (currentMovieId == null) {
+                return;
+            }
+
+            toggleWatchlist(currentMovieId);
+            updateModalButtons();
+
+        }
+
+        function toggleFavModal() {
+
+            if (currentMovieId == null) {
+                return;
+            }
+
+            toggleFavorite(currentMovieId);
+            updateModalButtons();
+
+        }
+
+        function closeModal(event) {
+
+            if (event.target.id === "movieModal") {
+                closeModalDirect();
+            }
+
+        }
+
+        function closeModalDirect() {
+
+            document.getElementById("movieModal").classList.remove("active");
+            document.body.style.overflow = "";
+            currentMovieId = null;
+
+        }
+
+        // ==========================================
+        // WATCH TRAILER
+        // ==========================================
+
+        async function recordWatchedMovie() {
+            if (!currentMovieId) {
+                return false;
+            }
+
+            try {
+                await fetch('/api/watched', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ movie_id: currentMovieId })
+                });
+                return true;
+            } catch (err) {
+                console.error('Failed to record watched movie:', err);
+                return false;
+            }
+        }
+
+        async function openTrailer() {
+
+            if (currentMovieId == null) {
+                return;
+            }
+
+            const movie = getMovie(currentMovieId);
+            const btnText = document.getElementById("watchTrailerBtnText");
+            const originalText = btnText.textContent;
+
+            btnText.textContent = "Loading...";
+
+            try {
+
+                const response = await fetch(`/api/movies/${currentMovieId}/media`);
+                const data = await response.json();
+
+                btnText.textContent = originalText;
+
+                if (data.success && data.trailer_key) {
+
+                    document.getElementById("trailerFrameWrap").innerHTML = `
+                <iframe
+                    width="100%"
+                    height="100%"
+                    src="https://www.youtube.com/embed/${data.trailer_key}?autoplay=1"
+                    title="Trailer"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            `;
+
+                    document.getElementById("trailerModal").classList.add("active");
+
+                } else {
+
+                    // No TMDB key configured (or no trailer found) — fall back
+                    // to a YouTube search so "Watch Trailer" still works.
+                    const query = encodeURIComponent(`${movie ? movie.title : ""} official trailer`);
+                    window.open(`https://www.youtube.com/results?search_query=${query}`, "_blank");
+
+                    showToast(
+                        data.tmdb_configured
+                            ? "No trailer found for this movie."
+                            : "Opening YouTube search (add a TMDB_API_KEY for in-app trailers)."
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                btnText.textContent = originalText;
+                showToast("Couldn't load the trailer.");
+
+            } finally {
+                await recordWatchedMovie();
+            }
+
+        }
+
+        function closeTrailer(event) {
+
+            if (event && event.target.id !== "trailerModal") {
+                return;
+            }
+
+            document.getElementById("trailerModal").classList.remove("active");
+            document.getElementById("trailerFrameWrap").innerHTML = "";
+
+        }
+
+        // ==========================================
+        // REVIEWS
+        // ==========================================
+
+        let selectedReviewRating = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const starInput = document.getElementById("starInput");
+
+            if (!starInput) {
+                return;
+            }
+
+            const stars = Array.from(starInput.querySelectorAll("span"));
+
+            stars.forEach(star => {
+
+                star.addEventListener("click", () => {
+                    selectedReviewRating = Number(star.dataset.value);
+                    highlightStars(stars, selectedReviewRating);
+                });
+
+                star.addEventListener("mouseenter", () => {
+                    highlightStars(stars, Number(star.dataset.value));
+                });
+
+            });
+
+            starInput.addEventListener("mouseleave", () => {
+                highlightStars(stars, selectedReviewRating);
+            });
+
+        });
+
+        function highlightStars(stars, value) {
+
+            stars.forEach(star => {
+                star.classList.toggle("filled", Number(star.dataset.value) <= value);
+            });
+
+        }
+
+        function renderStaticStars(value) {
+
+            const rounded = Math.round(value);
+            let out = "";
+
+            for (let i = 1; i <= 5; i++) {
+                out += `<span class="${i <= rounded ? "filled" : ""}">★</span>`;
+            }
+
+            return out;
+
+        }
+
+        async function renderReviews(movieId) {
+
+            // Reset the form for the newly opened movie
+            selectedReviewRating = 0;
+
+            const starInput = document.getElementById("starInput");
+            if (starInput) {
+                highlightStars(Array.from(starInput.querySelectorAll("span")), 0);
+            }
+
+            document.getElementById("reviewText").value = "";
+            document.getElementById("reviewNote").textContent = "";
+
+            const listEl = document.getElementById("reviewList");
+            listEl.innerHTML = `<p class="review-empty">Loading reviews...</p>`;
+
+            try {
+
+                const response = await fetch(`/api/movies/${movieId}/reviews`);
+                const data = await response.json();
+
+                if (!data.success) {
+                    listEl.innerHTML = `<p class="review-empty">Couldn't load reviews.</p>`;
+                    return;
+                }
+
+                document.getElementById("reviewsAvg").textContent =
+                    data.average_rating.toFixed(1);
+
+                document.getElementById("reviewsAvgStars").innerHTML =
+                    renderStaticStars(data.average_rating);
+
+                document.getElementById("reviewsCount").textContent =
+                    data.total_reviews > 0
+                        ? `${data.total_reviews} review${data.total_reviews === 1 ? "" : "s"}`
+                        : "No reviews yet";
+
+                listEl.innerHTML = data.reviews.length
+                    ? data.reviews.map(r => `
+                <div class="review-item">
+                    <div class="review-item-head">
+                        <span class="review-author">
+                            ${escapeHtml(r.first_name)} ${escapeHtml(r.last_name)}
+                        </span>
+                        <span class="review-item-stars">${renderStaticStars(r.rating)}</span>
+                    </div>
+                    <p class="review-item-text">${escapeHtml(r.review_text)}</p>
+                </div>
+            `).join("")
+                    : `<p class="review-empty">No reviews yet. Be the first to review this movie!</p>`;
+
+                const submitBtn = document.getElementById("submitReviewBtn");
+                const noteEl = document.getElementById("reviewNote");
+
+                if (data.user_has_reviewed) {
+                    submitBtn.disabled = true;
+                    noteEl.textContent = "You've already reviewed this movie.";
+                } else {
+                    submitBtn.disabled = false;
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                listEl.innerHTML = `<p class="review-empty">Couldn't load reviews.</p>`;
+
+            }
+
+        }
+
+        async function submitReview() {
+
+            if (currentMovieId == null) {
+                return;
+            }
+
+            const noteEl = document.getElementById("reviewNote");
+            const text = document.getElementById("reviewText").value.trim();
+
+            if (selectedReviewRating < 1) {
+                noteEl.textContent = "Please select a star rating.";
+                return;
+            }
+
+            if (!text) {
+                noteEl.textContent = "Please write a short review.";
+                return;
+            }
+
+            const submitBtn = document.getElementById("submitReviewBtn");
+            submitBtn.disabled = true;
+            noteEl.textContent = "Submitting...";
+
+            try {
+
+                const response = await fetch("/api/reviews", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        movie_id: currentMovieId,
+                        rating: selectedReviewRating,
+                        text: text
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+
+                    noteEl.textContent =
+                        "Thanks! Your review was submitted and is awaiting approval.";
+
+                    document.getElementById("reviewText").value = "";
+                    showToast("Review submitted successfully.");
+
+                } else {
+
+                    submitBtn.disabled = false;
+                    noteEl.textContent = data.message || "Something went wrong.";
+
+                }
+
+            } catch (error) {
+
+                console.error(error);
+                submitBtn.disabled = false;
+                noteEl.textContent = "Something went wrong. Please try again.";
+
+            }
+
+        }
+
+
+        // ==========================================
+        // INITIALIZE PAGE
+        // ==========================================
+
+        function initializePage() {
+
+            populateSelects();
+
+            renderGenreChips();
+
+            renderTrending();
+
+            renderTopRated();
+
+            renderWatchlist();
+
+            renderFavorites();
+
+            initCarousel();
+
+            const chip =
+                document.querySelector(".genre-chip.active");
+
+            if (chip) {
+
+                filterGenre(
+                    "All",
+                    chip
+                );
+
+            }
+
+        }
+
+        // ==========================================
+        // USER DROPDOWN
+        // ==========================================
+
+        function toggleUserMenu(event) {
+
+            event.stopPropagation();
+
+            document
+                .getElementById("dropdownMenu")
+                .classList
+                .toggle("show");
+
+        }
+
+        document.addEventListener("click", () => {
+
+            document
+                .getElementById("dropdownMenu")
+                ?.classList
+                .remove("show");
+
+        });
+
+        // ==========================================
+        // BOOTSTRAP
+        // ==========================================
+
+        document.addEventListener("DOMContentLoaded", loadMovies);
+
+    </script>

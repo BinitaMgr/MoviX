@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile — Movix</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- SAME CSS AS INDEX -->
+    <link rel="stylesheet" href="/static/index.css">
+
+    <!-- PROFILE CSS -->
+    <link rel="stylesheet" href="/static/profile.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+
+    <style>
+        /* =====================================================
+           PROFILE REVIEW SECTION
+        ===================================================== */
+
+        .review-header {
+            position: sticky;
+            top: 1rem;
+            z-index: 10;
+            background: rgba(15, 23, 42, 0.94);
+            backdrop-filter: blur(14px);
+            padding: 1rem 0.75rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .review-header h2 {
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .review-header p {
+            color: #9ca3af;
+            line-height: 1.7;
+        }
+
+        #reviewSection {
+            display: grid;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        #reviewSection>div {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            padding: 24px;
+            background: linear-gradient(145deg, #171717, #242424);
+            border: 1px solid rgba(255, 255, 255, .08);
+            box-shadow:
+                0 10px 25px rgba(0, 0, 0, .35),
+                inset 0 1px 0 rgba(255, 255, 255, .05);
+            transition: .35s ease;
+        }
+
+        #reviewSection>div::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            border: 1px solid rgba(239, 68, 68, .35);
+            pointer-events: none;
+        }
+
+        #reviewSection>div:hover {
+            transform: translateY(-8px);
+            box-shadow:
+                0 18px 40px rgba(239, 68, 68, .25),
+                0 0 30px rgba(239, 68, 68, .15);
+        }
+
+        #reviewSection h3 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        #reviewSection p {
+            color: #d1d5db;
+            font-size: 15px;
+            line-height: 1.8;
+            margin: 18px 0;
+        }
+
+        #reviewSection .text-sm {
+            border-top: 1px solid rgba(255, 255, 255, .08);
+            padding-top: 15px;
+        }
+
+        .text-green-400 {
+            background: rgba(34, 197, 94, .15);
+            color: #4ade80 !important;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .text-yellow-400.font-medium {
+            background: rgba(234, 179, 8, .15);
+            color: #facc15 !important;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .text-red-400 {
+            background: rgba(239, 68, 68, .15);
+            color: #f87171 !important;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+
+        /* =====================================================
+           PROFILE EDIT MODAL
+        ===================================================== */
+
+        .edit-modal {
+            position: relative;
+            width: min(600px, 95vw);
+            background: #171717;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .65);
+            color: white;
+        }
+
+        .edit-modal .input {
+            width: 100%;
+            background: #242424;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 12px;
+            padding: 13px 15px;
+            color: white;
+            outline: none;
+        }
+
+        .edit-modal .input:focus {
+            border-color: #e50914;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e50914, #ff3b30);
+            color: white;
+            font-weight: 700;
+            transition: .25s;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, .3);
+        }
+
+
+        /* =====================================================
+           PROFILE MOVIE REMOVE BUTTON
+        ===================================================== */
+
+        .profile-remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            min-width: 105px;
+            height: 34px;
+
+            padding: 0 13px;
+
+            border: none;
+            border-radius: 50px;
+
+            background: linear-gradient(135deg,
+                    #dc2626,
+                    #ef4444);
+
+            color: white;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            box-shadow: 0 8px 20px rgba(239, 68, 68, .25);
+
+            transition: all .25s ease;
+        }
+
+        .profile-remove-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(239, 68, 68, .4);
+        }
+
+        .profile-remove-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+
+        /* =====================================================
+           EMPTY STATE
+        ===================================================== */
+
+        .profile-empty {
+            padding: 40px;
+            border: 1px dashed rgba(255, 255, 255, .1);
+            border-radius: 18px;
+            color: #9ca3af;
+            background: rgba(255, 255, 255, .02);
+        }
+
+
+        /* =====================================================
+           REVIEW RESPONSIVE
+        ===================================================== */
+
+        @media(max-width:768px) {
+
+            #reviewSection {
+                grid-template-columns: 1fr;
+            }
+
+            #reviewSection>div {
+                padding: 20px;
+            }
+
+            #reviewSection h3 {
+                font-size: 19px;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================================
+     SAME NAVBAR AS INDEX.HTML
+========================================================= -->
+
+    <nav class="nav">
+
+        <div class="nav-content">
+
+
+            <!-- MOVIX LOGO -->
+
+            <a href="/home" style="text-decoration:none;" onclick="window.scrollTo({
+               top:0,
+               behavior:'smooth'
+           })">
+
+                <span style="font-size:24px;font-weight:900;">
+                    <span style="color:var(--primary)">Mo</span>Vix
+                </span>
+
+            </a>
+
+
+            <!-- NAVIGATION -->
+
+            <div class="nav-links">
+
+                <a class="nav-link" href="/home#trending">
+
+                    Trending
+
+                </a>
+
+
+                <a class="nav-link" href="/home#genres">
+
+                    Genres
+
+                </a>
+
+
+                <a class="nav-link" href="/home#recommend">
+
+                    Recommend
+
+                </a>
+
+
+                <a class="nav-link" href="/home#watchlist">
+
+                    My List
+
+                </a>
+
+            </div>
+
+
+            <!-- USER -->
+
+            <div class="nav-actions">
+
+                <div class="user-dropdown" id="userDropdown">
+
+
+                    <!-- USER BUTTON -->
+
+                    <button type="button" class="user-profile-btn" onclick="toggleUserMenu(event)">
+
+
+                        <!-- AVATAR -->
+
+                        <div class="user-avatar">
+
+                            {% if user and user.avatar %}
+
+                            <img src="{{ user.avatar }}" alt="{{ user.first_name }} {{ user.last_name }}">
+
+                            {% else %}
+
+                            <span class="avatar-fallback">
+                                {{ user.first_name[0] | upper }}
+                                {{ user.last_name[0] | upper }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- NAME -->
+
+                        <span class="user-name">
+
+                            {{ user.first_name }}
+                            {{ user.last_name }}
+
+                        </span>
+
+
+                        <!-- ARROW -->
+
+                        <span class="user-arrow">
+                            ▾
+                        </span>
+
+
+                    </button>
+
+
+                    <!-- DROPDOWN -->
+
+                    <div class="dropdown-menu" id="dropdownMenu">
+
+
+                        <!-- USER HEADER -->
+
+                        <div class="dropdown-user-header">
+
+
+                            <div class="dropdown-avatar">
+
+                                {% if user and user.avatar %}
+
+                                <img src="{{ user.avatar }}" alt="{{ user.first_name }} {{ user.last_name }}">
+
+                                {% else %}
+
+                                <span class="avatar-fallback">
+                                    {{ user.first_name[0] | upper }}
+                                    {{ user.last_name[0] | upper }}
+                                </span>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="dropdown-user-name">
+
+                                <strong>
+
+                                    {{ user.first_name }}
+                                    {{ user.last_name }}
+
+                                </strong>
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="dropdown-divider"></div>
+
+
+                        <!-- PROFILE -->
+
+                        <a href="{{ url_for('profile_page') }}" class="dropdown-item">
+
+                            <span class="dropdown-icon">
+                                👤
+                            </span>
+
+                            <span>
+                                Profile
+                            </span>
+
+                        </a>
+
+
+                        <!-- LOGOUT -->
+
+                        <a href="{{ url_for('logout') }}" class="dropdown-item logout-item">
+
+                            <span class="dropdown-icon">
+                                🚪
+                            </span>
+
+                            <span>
+                                Logout
+                            </span>
+
+                        </a>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+
+    <!-- =========================================================
+     PROFILE CONTENT
+========================================================= -->
+
+    <div class="section">
+
+
+        <!-- =====================================================
+         PROFILE HEADER
+    ===================================================== -->
+
+        <div class="flex flex-col md:flex-row gap-10 items-start mb-16">
+
+
+            <!-- PROFILE IMAGE -->
+
+            <div class="relative group w-36 h-36 flex-shrink-0">
+
+                <img id="profileAvatar" src="{{ user.avatar if user.avatar else '/static/images/user.png' }}"
+                    alt="Profile Picture"
+                    class="w-36 h-36 object-cover rounded-3xl border-4 border-zinc-900 shadow-2xl">
+
+            </div>
+
+
+            <!-- PROFILE INFORMATION -->
+
+            <div class="flex-1">
+
+
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
+
+
+                    <div>
+
+                        <h1 class="text-4xl font-bold">
+
+                            {{ user.first_name }}
+                            {{ user.last_name }}
+
+                        </h1>
+
+
+                        <p class="text-gray-400 mt-2 text-lg">
+
+                            {{ user.email }}
+
+                        </p>
+
+
+                        <p class="text-gray-500 mt-4 max-w-lg text-[17px]">
+
+                            {{ user.address if user.address else "No address on file" }}
+
+                            {% if user.created_at %}
+
+                            · Member since
+                            {{ user.created_at.strftime('%B %Y') }}
+
+                            {% endif %}
+
+                        </p>
+
+
+                        <div class="flex items-center gap-3 mt-4">
+
+
+                            <span
+                                class="inline-flex items-center justify-center w-15 h-6 rounded-full text-xs font-semibold bg-zinc-800 text-gray-300 capitalize">
+                                {{ user.role }}
+                            </span>
+
+
+                            <span class="inline-flex items-center justify-center w-15 h-6 rounded-full text-xs font-semibold
+                            {{ 'bg-emerald-500/20 text-emerald-400'
+                            if user.status == 'Active'
+                            else 'bg-red-500/20 text-red-400' }}">
+
+                                {{ user.status }}
+
+                            </span>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EDIT PROFILE -->
+
+                    <button onclick="editProfile()" class="edit-btn self-start whitespace-nowrap">
+
+                        ✏️ Edit Profile
+
+                    </button>
+
+
+                </div> <br>
+
+
+
+                <!-- =================================================
+                 EDIT PROFILE MODAL
+            ================================================= -->
+
+                <div id="editModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[10001] p-4">
+
+
+                    <div class="edit-modal">
+
+
+                        <button onclick="closeEditModal()"
+                            class="absolute top-5 right-5 w-10 h-10 rounded-full bg-black/60 hover:bg-red-600 text-white">
+
+                            ✕
+
+                        </button>
+
+
+                        <h2 class="text-3xl font-bold mb-6">
+
+                            Edit Profile
+
+                        </h2>
+
+
+                        <div class="flex flex-col gap-5">
+
+
+                            <!-- AVATAR -->
+
+                            <div class="flex items-center gap-4">
+
+                                <img id="editAvatarPreview"
+                                    class="w-20 h-20 rounded-2xl object-cover border border-zinc-700"
+                                    src="{{ user.avatar if user.avatar else '/static/images/user.png' }}">
+
+
+                                <button onclick="changeAvatar()"
+                                    class="inline-flex items-center justify-center w-30 h-8 text-sm font-medium text-white bg-zinc-800 hover:bg-zinc-700 rounded-lg shadow-md transition">
+
+                                    Change Photo
+
+                                </button>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-2 gap-4">
+
+                                <input id="editFirstName" class="input" placeholder="First Name">
+
+                                <input id="editLastName" class="input" placeholder="Last Name">
+
+                            </div>
+
+
+                            <input id="editEmail" class="input" type="email" placeholder="Email">
+
+
+                            <textarea id="editAddress" class="input h-28 resize-none" placeholder="Address"></textarea>
+
+
+                            <button onclick="saveProfile()" class="save-btn">
+
+                                Save Changes
+
+                            </button>
+
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                 PROFILE STATS
+            ================================================= -->
+
+                <div class="stats-grid mt-12">
+
+
+                    <div class="stat-card">
+
+                        <div class="text-4xl cursor-pointer text-purple-400" id="statWatched">
+
+                            {{ watched_count }}
+
+                        </div>
+
+                        <div class="text-sm text-gray-400 mt-2">
+
+                            Movies Watched
+
+                        </div>
+
+                    </div>
+
+
+                    <a href="#watchlistPreview" class="stat-card stat-card-link">
+
+                        <div class="text-4xl cursor-pointer font-bold text-amber-400" id="statWatchlist">
+
+                            {{ watchlist_count }}
+
+                        </div>
+
+                        <div class="text-sm text-gray-400 mt-2">
+
+                            In Watchlist
+
+                        </div>
+
+                    </a>
+
+
+                    <a href="#favoritesPreview" class="stat-card stat-card-link">
+
+                        <div class="text-4xl cursor-pointer font-bold text-pink-400" id="statFavorites">
+
+                            {{ favorites_count }}
+
+                        </div>
+
+                        <div class="text-sm text-gray-400 mt-2">
+
+                            Favorites
+
+                        </div>
+
+                    </a>
+
+
+                    <div class="stat-card">
+
+                        <div class="text-4xl cursor-pointer font-bold text-emerald-400" id="statTasteMatch">
+
+                            {{ taste_match }}%
+
+                        </div>
+
+                        <div class="text-sm text-gray-400 mt-2">
+
+                            Taste Match
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div><br>
+
+
+        <!-- =====================================================
+         WATCHLIST
+    ===================================================== -->
+
+        <div class="mb-20" id="watchlistPreviewSection">
+
+
+            <div class="flex items-center justify-between mb-8">
+
+                <h2 class="text-3xl font-bold">
+
+                    My Watchlist
+
+                    <span class="text-gray-400 font-normal text-xl" id="watchlistCount">
+
+                        ({{ watchlist|length }})
+
+                    </span>
+
+                </h2>
+
+            </div><br>
+
+
+            <div id="watchlistPreview" class="movie-grid">
+
+
+                {% if watchlist %}
+
+                {% for movie in watchlist %}
+
+                <div id="watchlist-movie-{{ movie.id }}"
+                    class="movie-card cursor-pointer hover:scale-105 transition-transform relative"
+                    onclick="openMovieModal('{{ movie.id }}')">
+
+
+                    <!-- REMOVE -->
+
+                    <button type="button" onclick="event.stopPropagation(); removeWatchlist('{{ movie.id }}')"
+                        class="profile-remove-btn">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19 7L18.133 19.142A2 2 0 0116.138 21H7.862A2 2 0 015.867 19.142L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h10" />
+
+                        </svg>
+
+                        <span>
+                            Remove
+                        </span>
+
+                    </button>
+
+
+                    <img src="{{ movie.poster if movie.poster else '/static/images/no-poster.png' }}"
+                        alt="{{ movie.title }}" onerror="this.src='/static/images/no-poster.png'">
+
+
+                    <h3 class="mt-2 font-semibold text-white">
+
+                        {{ movie.title }}
+
+                    </h3>
+
+
+                    <p class="text-sm text-gray-400">
+
+                        {{ movie.year if movie.year else '' }}
+
+                    </p>
+
+
+                </div>
+
+                {% endfor %}
+
+                {% else %}
+
+                <p class="profile-empty">
+
+                    No movies in watchlist.
+
+                </p>
+
+                {% endif %}
+
+
+            </div>
+
+        </div><br>
+
+
+
+        <!-- =====================================================
+         FAVORITES
+    ===================================================== -->
+
+        <div class="mb-20" id="favoritesPreviewSection">
+
+
+            <div class="flex items-center justify-between mb-8">
+
+                <h2 class="text-3xl font-bold">
+
+                    My Favorites
+
+                    <span class="text-gray-400 font-normal text-xl" id="favCount">
+
+                        ({{ favorites|length }})
+
+                    </span>
+
+                </h2>
+
+            </div><br>
+
+
+            <div id="favoritesPreview" class="movie-grid">
+
+
+                {% if favorites %}
+
+                {% for movie in favorites %}
+
+                <div id="favorite-movie-{{ movie.id }}"
+                    class="movie-card cursor-pointer hover:scale-105 transition-transform relative"
+                    onclick="openMovieModal('{{ movie.id }}')">
+
+
+                    <!-- REMOVE -->
+
+                    <button type="button" onclick="event.stopPropagation(); removeFavorite('{{ movie.id }}')"
+                        class="profile-remove-btn">
+
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19 7L18.133 19.142A2 2 0 0116.138 21H7.862A2 2 0 015.867 19.142L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4v3m-7 0h10" />
+
+                        </svg>
+
+                        <span>
+                            Remove
+                        </span>
+
+                    </button>
+
+
+                    <img src="{{ movie.poster if movie.poster else '/static/images/no-poster.png' }}"
+                        alt="{{ movie.title }}" onerror="this.src='/static/images/no-poster.png'">
+
+
+                    <h3 class="mt-2 font-semibold text-white">
+
+                        {{ movie.title }}
+
+                    </h3>
+
+
+                    <p class="text-sm text-gray-400">
+
+                        {{ movie.year if movie.year else '' }}
+
+                    </p>
+
+
+                </div>
+
+                {% endfor %}
+
+                {% else %}
+
+                <p class="profile-empty">
+
+                    No favorite movies.
+
+                </p>
+
+                {% endif %}
+
+
+            </div>
+
+        </div><br><br>
+
+
+        <!-- =====================================================
+         RECOMMENDED MOVIES FOR YOU
+    ===================================================== -->
+        <div class="mb-20" id="recommendedSection">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-3xl font-bold text-white">
+                            Recommended For You
+                        </h2>
+                        <span
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-red-500/20 text-red-400 border border-red-500/30">
+                            ✨ Based on Watchlist & Favorites
+                        </span>
+                    </div>
+
+                    <p class="text-gray-400 mt-2 text-base">
+                        Tailored movie picks based on your Watchlist & Favorites
+                    </p>
+                </div>
+
+
+                <button onclick="loadProfileRecommendations()"
+                    class="w-[110px] h-[40px] flex items-center justify-center gap-2 text-sm text-gray-300 hover:text-white transition-colors rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-700">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                    </svg>
+                    Refresh
+                </button>
+
+            </div><br>
+
+            <div id="recommendedPreview" class="movie-grid">
+                <div
+                    class="col-span-full text-center text-gray-400 py-10 bg-zinc-900/50 rounded-2xl border border-zinc-800/60">
+                    <p class="animate-pulse">Loading personalized recommendations...</p>
+                </div>
+            </div>
+
+        </div><br><br>
+
+        <!-- =====================================================
+         MY REVIEWS
+    ===================================================== -->
+
+        <div class="mt-20 mb-20">
+
+
+            <div class="review-header">
+
+
+                <h2 class="text-3xl font-bold">
+
+                    My Reviews
+
+                </h2>
+
+
+                <p>
+
+                    Share your latest movie opinions with the community
+                    and keep your review history handy.
+
+                </p>
+
+
+                <div id="reviewSection" class="grid gap-6 md:grid-cols-3">
+
+
+                    {% if reviews %}
+
+                    {% for review in reviews %}
+
+                    <div class="cursor-pointer hover:opacity-80 transition-opacity"
+                        onclick="openMovieModal('{{ review.movie_id }}')">
+
+
+                        <div class="flex justify-between items-start mb-3">
+
+                            <h3>
+
+                                {{ review.title }}
+
+                            </h3>
+
+
+                            <span class="text-yellow-400 font-bold">
+
+                                ⭐ {{ review.rating }}/5
+
+                            </span>
+
+                        </div>
+
+
+                        <p>
+
+                            {{ review.review_text }}
+
+                        </p>
+
+
+                        <div class="flex justify-between items-center text-sm">
+
+
+                            <span class="text-gray-500">
+
+                                {{ review.created_at.strftime('%d %b %Y') }}
+
+                            </span>
+
+
+                            {% if review.status == 'Approved' %}
+
+                            <span class="text-green-400">
+
+                                Approved
+
+                            </span>
+
+                            {% elif review.status == 'Pending' %}
+
+                            <span class="text-yellow-400 font-medium">
+
+                                Pending
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="text-red-400">
+
+                                Rejected
+
+                            </span>
+
+                            {% endif %}
+
+
+                        </div>
+
+
+                    </div>
+
+                    {% endfor %}
+
+
+                    {% else %}
+
+                    <div class="col-span-2 text-center text-gray-400 py-10">
+
+                        You haven't written any reviews yet.
+
+                    </div>
+
+                    {% endif %}
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================================================
+     FOOTER
+========================================================= -->
+
+    <footer class="border-t border-zinc-800 py-12 text-center text-gray-500 text-sm">
+
+        © 2026 Movix. All rights reserved.
+
+    </footer>
+
+
+
+    <!-- =========================================================
+     MOVIE MODAL
+========================================================= -->
+
+    <div class="modal-overlay" id="movieModal" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <!-- Poster -->
+            <div class="modal-poster" id="modalPoster">
+                <button class="modal-close" onclick="closeModalDirect()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Content -->
+            <div class="modal-content">
+                <div class="modal-tags" id="modalTags"></div>
+                <h2 class="modal-title" id="modalTitle"></h2>
+
+                <div class="modal-meta">
+                    <span style="color:#f5c518;font-weight:600;">
+                        ★ <span id="modalRating"></span>
+                    </span>
+                    <span id="modalYear"></span>
+                    <span id="modalLang"></span>
+                    <span id="modalGenre"></span>
+                </div>
+
+                <p class="modal-desc" id="modalDesc"></p>
+
+                <!-- Actions -->
+                <div class="modal-actions">
+                    <button class="btn btn-primary" id="watchTrailerBtn" onclick="openTrailer()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="5,3 19,12 5,21" />
+                        </svg>
+                        <span id="watchTrailerBtnText">Watch Trailer</span>
+                    </button>
+
+                    <button class="btn btn-secondary" id="modalWatchlistBtn" onclick="toggleWatchlistModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z" />
+                        </svg>
+                        <span id="modalWatchlistText">Watchlist</span>
+                    </button>
+
+                    <button class="btn btn-secondary" id="modalFavBtn" onclick="toggleFavModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+                        </svg>
+                        <span id="modalFavText">Favorite</span>
+                    </button>
+                </div>
+
+                <!-- Reviews -->
+                <h3 class="modal-section-title">Reviews</h3>
+                <div class="reviews-section">
+                    <div class="reviews-summary">
+                        <span class="reviews-avg" id="reviewsAvg">0.0</span>
+                        <div class="reviews-avg-details">
+                            <div class="reviews-stars" id="reviewsAvgStars">★★★★★</div>
+                            <span class="reviews-count" id="reviewsCount">No reviews yet</span>
+                        </div>
+                    </div>
+
+                    <!-- Write a review -->
+                    <div class="review-form" id="reviewForm">
+                        <p class="review-form-label">Your rating</p>
+                        <div class="star-input" id="starInput">
+                            <span data-value="1">★</span>
+                            <span data-value="2">★</span>
+                            <span data-value="3">★</span>
+                            <span data-value="4">★</span>
+                            <span data-value="5">★</span>
+                        </div>
+                        <textarea id="reviewText" class="review-textarea" rows="3"
+                            placeholder="Share your thoughts about this movie..."></textarea>
+                        <button class="btn btn-primary" id="submitReviewBtn" onclick="submitReview()">Submit
+                            Review</button>
+                        <p class="review-note" id="reviewNote"></p>
+                    </div>
+
+                    <!-- Existing reviews -->
+                    <div class="review-list" id="reviewList"></div>
+                </div>
+
+                <!-- Similar Movies -->
+                <h3 class="modal-section-title">Similar Movies</h3>
+                <div class="similar-grid" id="modalSimilar"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- =========================================================
+     SAME TRAILER MODAL AS INDEX.HTML
+========================================================= -->
+
+    <div class="trailer-overlay" id="trailerModal" onclick="closeTrailer(event)">
+
+
+        <div class="trailer-box" onclick="event.stopPropagation()">
+
+
+            <button class="trailer-close" onclick="closeTrailer()">
+
+                ✕
+
+            </button>
+
+
+            <div class="trailer-frame-wrap" id="trailerFrameWrap">
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+    <script>
+
+
+        /* =========================================================
+           GLOBAL STATE
+        ========================================================= */
+
+        let currentMovieId = null;
+
+        let currentMovie = null;
+
+        let currentTrailerKey = "";
+
+        let selectedReviewRating = 0;
+
+        let currentMovieInWatchlist = false;
+
+        let currentMovieIsFavorite = false;
+
+        let movies = [];
+
+        async function loadMovies() {
+            try {
+                const response = await fetch("/api/movies");
+                if (response.ok) {
+                    movies = await response.json();
+                }
+            } catch (err) {
+                console.error("Error loading movies:", err);
+            }
+        }
+
+        function getMovie(id) {
+            return movies.find(m => String(m.id) === String(id));
+        }
+
+        // Pre-load movies list
+        loadMovies();
+
+        /* =========================================================
+           RECOMMENDED MOVIES (BASED ON WATCHLIST & FAVORITES)
+        ========================================================= */
+
+        async function loadProfileRecommendations() {
+            const container = document.getElementById("recommendedPreview");
+            if (!container) return;
+
+            container.innerHTML = `
+        <div class="col-span-full text-center text-gray-400 py-10 bg-zinc-900/50 rounded-2xl border border-zinc-800/60">
+            <p class="animate-pulse">Loading personalized recommendations...</p>
+        </div>
+    `;
+
+            try {
+                const response = await fetch("/api/recommendations", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({})
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to load recommendations");
+                }
+
+                const data = await response.json();
+                const recs = (data.recommendations || []).slice(0, 10);
+
+                if (!recs.length) {
+                    container.innerHTML = `
+                <div class="col-span-full text-center text-gray-400 py-10 bg-zinc-900/50 rounded-2xl border border-zinc-800/60">
+                    <p>Add movies to your Watchlist or Favorites to unlock tailored recommendations!</p>
+                </div>
+            `;
+                    return;
+                }
+
+                // Cache recommendations into global movies array for instant modal loading
+                recs.forEach(r => {
+                    if (!movies.some(m => String(m.id) === String(r.id))) {
+                        movies.push(r);
+                    }
+                });
+
+                container.innerHTML = recs.map(m => createProfileMovieCard(m)).join("");
+
+            } catch (err) {
+                console.error("Error loading recommendations:", err);
+                container.innerHTML = `
+            <div class="col-span-full text-center text-gray-400 py-8 bg-zinc-900/50 rounded-2xl border border-zinc-800/60">
+                <p>Could not load recommendations at this time.</p>
+            </div>
+        `;
+            }
+        }
+
+        function createProfileMovieCard(movie) {
+            const poster = posterUrl(movie);
+            const rawRating = Number(movie.rating || movie.vote_average || 0);
+            const rating = (rawRating > 5 ? rawRating / 2 : rawRating).toFixed(1);
+            const year = (movie.year || movie.release_date || "").toString().slice(0, 4);
+
+            return `
+        <div id="rec-movie-${movie.id}" class="movie-card cursor-pointer hover:scale-105 transition-transform relative" onclick="openMovieModal('${movie.id}')">
+            <img src="${poster}" alt="${escapeHtml(movie.title)}" onerror="this.src='/static/images/no-poster.png'">
+            <div class="movie-rating">
+                <span class="star">★</span> ${rating} / 5
+            </div>
+            <h3 class="mt-2 font-semibold text-white truncate">${escapeHtml(movie.title)}</h3>
+            <p class="text-sm text-gray-400">${year}</p>
+        </div>
+    `;
+        }
+
+        /* =========================================================
+           DYNAMIC CARD INSERTERS (WATCHLIST, FAVORITES, REVIEWS)
+        ========================================================= */
+
+        function addWatchlistCard(movie) {
+            const grid = document.getElementById("watchlistPreview");
+            if (!grid) return;
+
+            const emptyMsg = grid.querySelector(".profile-empty");
+            if (emptyMsg) emptyMsg.remove();
+
+            if (document.getElementById(`watchlist-movie-${movie.id}`)) return;
+
+            const poster = posterUrl(movie);
+            const year = (movie.year || movie.release_date || "").toString().slice(0, 4);
+
+            const card = document.createElement("div");
+            card.id = `watchlist-movie-${movie.id}`;
+            card.className = "movie-card cursor-pointer hover:scale-105 transition-transform relative";
+            card.onclick = () => openMovieModal(movie.id);
+
+            card.innerHTML = `
+                <button type="button" onclick="event.stopPropagation(); removeWatchlist('${movie.id}')" class="profile-remove-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7L18.133 19.142A2 2 0 0116.138 21H7.862A2 2 0 015.867 19.142L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h10"/>
+                    </svg>
+                    <span>Remove</span>
+                </button>
+                <img src="${poster}" alt="${escapeHtml(movie.title)}" onerror="this.src='/static/images/no-poster.png'">
+                <h3 class="mt-2 font-semibold text-white">${escapeHtml(movie.title)}</h3>
+                <p class="text-sm text-gray-400">${year}</p>
+            `;
+
+            grid.prepend(card);
+        }
+
+        function addFavoriteCard(movie) {
+            const grid = document.getElementById("favoritesPreview");
+            if (!grid) return;
+
+            const emptyMsg = grid.querySelector(".profile-empty");
+            if (emptyMsg) emptyMsg.remove();
+
+            if (document.getElementById(`favorite-movie-${movie.id}`)) return;
+
+            const poster = posterUrl(movie);
+            const year = (movie.year || movie.release_date || "").toString().slice(0, 4);
+
+            const card = document.createElement("div");
+            card.id = `favorite-movie-${movie.id}`;
+            card.className = "movie-card cursor-pointer hover:scale-105 transition-transform relative";
+            card.onclick = () => openMovieModal(movie.id);
+
+            card.innerHTML = `
+                <button type="button" onclick="event.stopPropagation(); removeFavorite('${movie.id}')" class="profile-remove-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7L18.133 19.142A2 2 0 0116.138 21H7.862A2 2 0 015.867 19.142L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4v3m-7 0h10"/>
+                    </svg>
+                    <span>Remove</span>
+                </button>
+                <img src="${poster}" alt="${escapeHtml(movie.title)}" onerror="this.src='/static/images/no-poster.png'">
+                <h3 class="mt-2 font-semibold text-white">${escapeHtml(movie.title)}</h3>
+                <p class="text-sm text-gray-400">${year}</p>
+            `;
+
+            grid.prepend(card);
+        }
+
+        function addReviewCard(movieTitle, movieId, rating, text) {
+            const grid = document.getElementById("reviewSection");
+            if (!grid) return;
+
+            const emptyMsg = grid.querySelector(".col-span-2, .profile-empty");
+            if (emptyMsg) emptyMsg.remove();
+
+            const todayStr = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+
+            const card = document.createElement("div");
+            card.className = "cursor-pointer hover:opacity-80 transition-opacity";
+            card.onclick = () => openMovieModal(movieId);
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <h3>${escapeHtml(movieTitle)}</h3>
+                    <span class="text-yellow-400 font-bold">⭐ ${rating}/5</span>
+                </div>
+                <p>${escapeHtml(text)}</p>
+                <div class="flex justify-between items-center text-sm mt-3">
+                    <span class="text-gray-500">${todayStr}</span>
+                    <span class="text-yellow-400 font-medium">Pending</span>
+                </div>
+            `;
+
+            grid.prepend(card);
+        }
+
+        // Automatically load recommendations when script runs or DOM loads
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", loadProfileRecommendations);
+        } else {
+            loadProfileRecommendations();
+        }
+
+        const userWatchlistIds = new Set(
+            JSON.parse('{{ (watchlist | map(attribute="id") | list | tojson) if watchlist else "[]" }}').map(Number)
+        );
+
+        const userFavoriteIds = new Set(
+            JSON.parse('{{ (favorites | map(attribute="id") | list | tojson) if favorites else "[]" }}').map(Number)
+        );
+
+
+        /* =========================================================
+           LOCAL STORAGE
+        ========================================================= */
+
+        function getLocalWatchlist() {
+
+            return JSON.parse(
+                localStorage.getItem("movix_watchlist") || "[]"
+            );
+
+        }
+
+
+        function getLocalFavorites() {
+
+            return JSON.parse(
+                localStorage.getItem("movix_favorites") || "[]"
+            );
+
+        }
+
+
+        function saveLocalWatchlist(list) {
+
+            localStorage.setItem(
+                "movix_watchlist",
+                JSON.stringify(list)
+            );
+
+        }
+
+
+        function saveLocalFavorites(list) {
+
+            localStorage.setItem(
+                "movix_favorites",
+                JSON.stringify(list)
+            );
+
+        }
+
+
+        /* =========================================================
+           USER DROPDOWN
+        ========================================================= */
+
+        function toggleUserMenu(event) {
+
+            event.stopPropagation();
+
+            document
+                .getElementById("dropdownMenu")
+                .classList
+                .toggle("show");
+
+        }
+
+
+        document.addEventListener("click", function () {
+
+            const dropdown =
+                document.getElementById("dropdownMenu");
+
+            if (dropdown) {
+
+                dropdown.classList.remove("show");
+
+            }
+
+        });
+
+
+        /* =========================================================
+           EDIT PROFILE
+        ========================================================= */
+
+        let currentAvatarData = "";
+
+
+        function editProfile() {
+
+            document.getElementById("editFirstName").value =
+                "{{ user.first_name }}";
+
+            document.getElementById("editLastName").value =
+                "{{ user.last_name }}";
+
+            document.getElementById("editEmail").value =
+                "{{ user.email }}";
+
+            document.getElementById("editAddress").value =
+                "{{ user.address or '' }}";
+
+
+            document.getElementById("editAvatarPreview").src =
+                document.getElementById("profileAvatar").src;
+
+
+            const modal =
+                document.getElementById("editModal");
+
+            modal.classList.remove("hidden");
+
+            modal.classList.add("flex");
+
+        }
+
+
+        function closeEditModal() {
+
+            const modal =
+                document.getElementById("editModal");
+
+            modal.classList.add("hidden");
+
+            modal.classList.remove("flex");
+
+        }
+
+
+        async function saveProfile() {
+
+            const data = {
+
+                first_name:
+                    document.getElementById("editFirstName").value.trim(),
+
+                last_name:
+                    document.getElementById("editLastName").value.trim(),
+
+                email:
+                    document.getElementById("editEmail").value.trim(),
+
+                address:
+                    document.getElementById("editAddress").value.trim()
+
+            };
+
+
+            if (currentAvatarData) {
+
+                data.avatar = currentAvatarData;
+
+            }
+
+
+            if (
+                !data.first_name ||
+                !data.last_name ||
+                !data.email
+            ) {
+
+                alert("Please fill all required fields.");
+
+                return;
+
+            }
+
+
+            try {
+
+                const response =
+                    await fetch("/profile/update", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(data)
+
+                    });
+
+
+                const result =
+                    await response.json();
+
+
+                if (
+                    response.ok &&
+                    result.success
+                ) {
+
+                    closeEditModal();
+
+                    location.reload();
+
+                }
+
+                else {
+
+                    alert(
+                        result.message ||
+                        "Profile update failed."
+                    );
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert("Server error.");
+
+            }
+
+        }
+
+
+        /* =========================================================
+           CHANGE AVATAR
+        ========================================================= */
+
+        function changeAvatar() {
+
+            const input =
+                document.createElement("input");
+
+            input.type = "file";
+
+            input.accept = "image/*";
+
+
+            input.onchange = function (event) {
+
+                const file =
+                    event.target.files[0];
+
+                if (!file) return;
+
+
+                const reader =
+                    new FileReader();
+
+
+                reader.onload =
+                    function (event) {
+
+                        const img =
+                            new Image();
+
+
+                        img.onload =
+                            function () {
+
+                                const canvas =
+                                    document.createElement("canvas");
+
+                                const maxDim = 300;
+
+
+                                let width =
+                                    img.width;
+
+                                let height =
+                                    img.height;
+
+
+                                if (width > height) {
+
+                                    if (width > maxDim) {
+
+                                        height =
+                                            Math.round(
+                                                (height * maxDim) /
+                                                width
+                                            );
+
+                                        width = maxDim;
+
+                                    }
+
+                                }
+
+                                else {
+
+                                    if (height > maxDim) {
+
+                                        width =
+                                            Math.round(
+                                                (width * maxDim) /
+                                                height
+                                            );
+
+                                        height = maxDim;
+
+                                    }
+
+                                }
+
+
+                                canvas.width = width;
+
+                                canvas.height = height;
+
+
+                                const ctx =
+                                    canvas.getContext("2d");
+
+
+                                ctx.drawImage(
+                                    img,
+                                    0,
+                                    0,
+                                    width,
+                                    height
+                                );
+
+
+                                currentAvatarData =
+                                    canvas.toDataURL(
+                                        "image/jpeg",
+                                        0.85
+                                    );
+
+
+                                document.getElementById(
+                                    "profileAvatar"
+                                ).src = currentAvatarData;
+
+
+                                document.getElementById(
+                                    "editAvatarPreview"
+                                ).src = currentAvatarData;
+
+                            };
+
+
+                        img.src =
+                            event.target.result;
+
+                    };
+
+
+                reader.readAsDataURL(file);
+
+            };
+
+
+            input.click();
+
+        }
+
+
+
+        /* =========================================================
+           ESCAPE HTML
+        ========================================================= */
+
+        function escapeHtml(str) {
+
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+        }
+
+
+        function posterUrl(movie) {
+            if (movie && movie.poster && String(movie.poster).trim() !== "") {
+                let p = String(movie.poster).trim();
+                if (!p.startsWith("http") && !p.startsWith("/")) {
+                    p = "/" + p;
+                }
+                return p;
+            }
+            return "/static/images/no-poster.png";
+        }
+
+
+        /* =========================================================
+           OPEN MOVIE MODAL
+        ========================================================= */
+
+        async function openMovieModal(id) {
+            if (!id) return;
+            const numericId = Number(id);
+            currentMovieId = numericId;
+
+            // Sync local storage state
+            getLocalWatchlist().forEach(i => userWatchlistIds.add(Number(i)));
+            getLocalFavorites().forEach(i => userFavoriteIds.add(Number(i)));
+
+            currentMovieInWatchlist = userWatchlistIds.has(numericId);
+            currentMovieIsFavorite = userFavoriteIds.has(numericId);
+
+            // 1. Try to get movie from in-memory array first
+            let movie = getMovie(numericId);
+
+            // 2. If not found in memory, fetch from backend API
+            if (!movie) {
+                try {
+                    const response = await fetch(`/api/movies/${numericId}`);
+                    if (response.ok) {
+                        movie = await response.json();
+                    }
+                } catch (err) {
+                    console.error("Error fetching movie details:", err);
+                }
+            }
+
+            if (movie) {
+                populateMovieModal(movie);
+            } else {
+                alert("Could not load movie details.");
+            }
+        }
+
+        function populateMovieModal(movie) {
+            currentMovie = movie;
+            const numericId = Number(movie.id);
+            currentMovieId = numericId;
+
+            const poster = posterUrl(movie);
+
+            const posterEl = document.getElementById("modalPoster");
+            if (posterEl) {
+                posterEl.style.backgroundImage = `url('${poster}')`;
+            }
+
+            const titleEl = document.getElementById("modalTitle");
+            if (titleEl) titleEl.textContent = movie.title || "Untitled";
+
+            const ratingEl = document.getElementById("modalRating");
+            if (ratingEl) ratingEl.textContent = Number(movie.rating || movie.vote_average || 0).toFixed(1);
+
+            const yearEl = document.getElementById("modalYear");
+            if (yearEl) yearEl.textContent = (movie.year || movie.release_date || "").toString().slice(0, 4);
+
+            const langEl = document.getElementById("modalLang");
+            if (langEl) langEl.textContent = (movie.language || movie.original_language || "").toUpperCase();
+
+            const genreEl = document.getElementById("modalGenre");
+            if (genreEl) genreEl.textContent = movie.genre || movie.genres || "";
+
+            const descEl = document.getElementById("modalDesc");
+            if (descEl) descEl.textContent = movie.description || movie.overview || "No description available.";
+
+            const trailerBtnText = document.getElementById("watchTrailerBtnText");
+            if (trailerBtnText) {
+                trailerBtnText.textContent = "Watch Trailer";
+            }
+
+            const tagsEl = document.getElementById("modalTags");
+            if (tagsEl) {
+                const genreStr = movie.genre || movie.genres || "";
+                tagsEl.innerHTML = genreStr
+                    .split(" ")
+                    .filter(Boolean)
+                    .slice(0, 3)
+                    .map(g => `<span class="modal-tag">${escapeHtml(g)}</span>`)
+                    .join("");
+            }
+
+            updateModalButtons();
+
+            const modalEl = document.getElementById("movieModal");
+            if (modalEl) modalEl.classList.add("active", "flex");
+            document.body.style.overflow = "hidden";
+
+            // Reset scroll position when switching movies
+            const content = modalEl ? modalEl.querySelector(".modal-content") : null;
+            if (content) content.scrollTop = 0;
+
+            try {
+                renderReviews(numericId);
+            } catch (e) {
+                console.error("Error rendering reviews:", e);
+            }
+
+            try {
+                loadSimilarMovies(movie);
+            } catch (e) {
+                console.error("Error loading similar movies:", e);
+            }
+        }
+
+
+        /* =========================================================
+           UPDATE MODAL BUTTONS
+        ========================================================= */
+
+        function updateModalButtons() {
+
+            if (currentMovieId == null) return;
+
+            const inWatchlist = userWatchlistIds.has(Number(currentMovieId));
+            const inFav = userFavoriteIds.has(Number(currentMovieId));
+
+            const watchText = document.getElementById("modalWatchlistText");
+            const watchBtn = document.getElementById("modalWatchlistBtn");
+            const favText = document.getElementById("modalFavText");
+            const favBtn = document.getElementById("modalFavBtn");
+
+            if (watchText) watchText.textContent = inWatchlist ? "In Watchlist" : "Watchlist";
+            if (favText) favText.textContent = inFav ? "Favorited" : "Favorite";
+
+            if (watchBtn) {
+                watchBtn.classList.toggle("active", inWatchlist);
+                const watchSvg = watchBtn.querySelector("svg");
+                if (watchSvg) watchSvg.setAttribute("fill", inWatchlist ? "currentColor" : "none");
+            }
+
+            if (favBtn) {
+                favBtn.classList.toggle("active", inFav);
+                const favSvg = favBtn.querySelector("svg");
+                if (favSvg) favSvg.setAttribute("fill", inFav ? "currentColor" : "none");
+            }
+
+        }
+
+
+        /* =========================================================
+           WATCHLIST MODAL
+        ========================================================= */
+
+        async function toggleWatchlistModal() {
+
+            if (!currentMovieId) return;
+
+            const numericId = Number(currentMovieId);
+
+            if (currentMovieInWatchlist) {
+
+                await removeWatchlist(
+                    currentMovieId
+                );
+
+                userWatchlistIds.delete(numericId);
+                currentMovieInWatchlist = false;
+
+            }
+
+            else {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/api/watchlist",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+                                    movie_id: currentMovieId,
+                                    title: currentMovie ? (currentMovie.title || "") : "",
+                                    poster: currentMovie ? (currentMovie.poster || "") : "",
+                                    genre: currentMovie ? (currentMovie.genre || currentMovie.genres || "") : "",
+                                    year: currentMovie ? (currentMovie.year || currentMovie.release_date || "") : "",
+                                    language: currentMovie ? (currentMovie.language || currentMovie.original_language || "") : "",
+                                    rating: currentMovie ? (currentMovie.rating || currentMovie.vote_average || 0) : 0
+                                })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        alert(
+                            data.message ||
+                            "Could not add movie."
+                        );
+
+                        return;
+
+                    }
+
+
+                    currentMovieInWatchlist = true;
+                    userWatchlistIds.add(numericId);
+
+
+                    const list =
+                        getLocalWatchlist();
+
+
+                    if (!list.includes(numericId)) {
+
+                        list.push(numericId);
+
+                        saveLocalWatchlist(list);
+
+                    }
+
+                    if (currentMovie) {
+                        addWatchlistCard(currentMovie);
+                    }
+
+                    updateModalButtons();
+
+                    updateProfileCounts({
+                        watchlistDelta: 1
+                    });
+
+                    loadProfileRecommendations();
+
+                }
+
+                catch (error) {
+
+                    console.error(error);
+
+                    alert(
+                        "Server error."
+                    );
+
+                }
+
+            }
+
+
+            updateModalButtons();
+
+        }
+
+
+        /* =========================================================
+           FAVORITE MODAL
+        ========================================================= */
+
+        async function toggleFavModal() {
+
+            if (!currentMovieId) return;
+
+            const numericId = Number(currentMovieId);
+
+            if (currentMovieIsFavorite) {
+
+                await removeFavorite(
+                    currentMovieId
+                );
+
+                userFavoriteIds.delete(numericId);
+                currentMovieIsFavorite = false;
+
+            }
+
+            else {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/api/favorites",
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+                                    movie_id: currentMovieId,
+                                    title: currentMovie ? (currentMovie.title || "") : "",
+                                    poster: currentMovie ? (currentMovie.poster || "") : "",
+                                    genre: currentMovie ? (currentMovie.genre || currentMovie.genres || "") : "",
+                                    year: currentMovie ? (currentMovie.year || currentMovie.release_date || "") : "",
+                                    language: currentMovie ? (currentMovie.language || currentMovie.original_language || "") : "",
+                                    rating: currentMovie ? (currentMovie.rating || currentMovie.vote_average || 0) : 0
+                                })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        alert(
+                            data.message ||
+                            "Could not add favorite."
+                        );
+
+                        return;
+
+                    }
+
+
+                    currentMovieIsFavorite = true;
+                    userFavoriteIds.add(numericId);
+
+
+                    const list =
+                        getLocalFavorites();
+
+
+                    if (!list.includes(numericId)) {
+
+                        list.push(numericId);
+
+                        saveLocalFavorites(list);
+
+                    }
+
+                    if (currentMovie) {
+                        addFavoriteCard(currentMovie);
+                    }
+
+                    updateModalButtons();
+
+                    updateProfileCounts({
+                        favoritesDelta: 1
+                    });
+
+                    loadProfileRecommendations();
+
+                }
+
+                catch (error) {
+
+                    console.error(error);
+
+                    alert(
+                        "Server error."
+                    );
+
+                }
+
+            }
+
+
+            updateModalButtons();
+
+        }
+
+
+        /* =========================================================
+           CLOSE MOVIE MODAL
+        ========================================================= */
+
+        function closeModal(event) {
+
+            if (
+                event &&
+                event.target.id !==
+                "movieModal"
+            ) {
+
+                return;
+
+            }
+
+
+            closeModalDirect();
+
+        }
+
+
+        function closeModalDirect() {
+
+            const modalEl = document.getElementById("movieModal");
+            if (modalEl) {
+                modalEl.classList.remove("active", "flex");
+            }
+
+
+            document.body.style.overflow =
+                "";
+
+            currentMovieId =
+                null;
+
+        }
+
+
+        /* =========================================================
+           SIMILAR MOVIES
+        ========================================================= */
+
+        async function loadSimilarMovies(movie) {
+
+            const container =
+                document.getElementById(
+                    "modalSimilar"
+                );
+
+
+            container.innerHTML =
+                `<p style="color:var(--text-muted)">
+            Loading similar movies...
+         </p>`;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/movies"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Could not load movies"
+                    );
+
+                }
+
+
+                const movies =
+                    await response.json();
+
+
+                const currentGenre =
+                    String(
+                        movie.genre ||
+                        movie.genres ||
+                        ""
+                    )
+                        .toLowerCase();
+
+
+                let similar =
+                    movies
+                        .filter(
+                            m =>
+                                String(m.id) !==
+                                String(movie.id)
+                        )
+                        .filter(
+                            m => {
+
+                                const genres =
+                                    String(
+                                        m.genre ||
+                                        m.genres ||
+                                        ""
+                                    ).toLowerCase();
+
+                                return currentGenre &&
+                                    genres &&
+                                    genres
+                                        .split(" ")
+                                        .some(
+                                            g =>
+                                                currentGenre
+                                                    .includes(g)
+                                        );
+
+                            }
+                        )
+                        .slice(0, 6);
+
+
+                if (!similar.length) {
+
+                    similar =
+                        movies
+                            .filter(
+                                m =>
+                                    String(m.id) !==
+                                    String(movie.id)
+                            )
+                            .slice(0, 6);
+
+                }
+
+
+                container.innerHTML =
+                    similar
+                        .map(
+                            m =>
+                                createSimilarCard(m)
+                        )
+                        .join("");
+
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                container.innerHTML =
+                    `<p style="color:var(--text-muted)">
+                Similar movies unavailable.
+             </p>`;
+
+            }
+
+        }
+
+
+        /* =========================================================
+           SIMILAR MOVIE CARD
+        ========================================================= */
+
+        function createSimilarCard(movie) {
+
+            const poster = posterUrl(movie);
+            const rating = Number(movie.rating || movie.vote_average || 0).toFixed(1);
+
+            return `
+        <div class="similar-card" onclick="openMovieModal(${movie.id})">
+            <img src="${poster}" alt="${escapeHtml(movie.title)}" onerror="this.src='/static/images/no-poster.png'">
+            <div class="similar-card-title">${escapeHtml(movie.title)}</div>
+            <div class="similar-card-rating">★ ${rating}</div>
+        </div>
+    `;
+
+        }
+
+
+        /* =========================================================
+           TRAILER
+        ========================================================= */
+
+        async function openTrailer() {
+
+            if (!currentMovieId) return;
+
+
+            const btnText =
+                document.getElementById(
+                    "watchTrailerBtnText"
+                );
+
+
+            const originalText =
+                btnText.textContent;
+
+
+            btnText.textContent =
+                "Loading...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/api/movies/${currentMovieId}/media`
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                btnText.textContent =
+                    originalText;
+
+
+                if (
+                    data.success &&
+                    data.trailer_key
+                ) {
+
+                    document.getElementById(
+                        "trailerFrameWrap"
+                    ).innerHTML = `
+
+                <iframe
+                    width="100%"
+                    height="100%"
+                    src="https://www.youtube.com/embed/${data.trailer_key}?autoplay=1"
+                    title="Trailer"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+
+            `;
+
+
+                    document
+                        .getElementById(
+                            "trailerModal"
+                        )
+                        .classList
+                        .add("active");
+
+
+                }
+
+                else {
+
+                    const title =
+                        currentMovie
+                            ? currentMovie.title
+                            : "";
+
+
+                    const query =
+                        encodeURIComponent(
+                            `${title} official trailer`
+                        );
+
+
+                    window.open(
+                        `https://www.youtube.com/results?search_query=${query}`,
+                        "_blank"
+                    );
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                btnText.textContent =
+                    originalText;
+
+                alert(
+                    "Couldn't load trailer."
+                );
+
+            }
+
+
+            await recordWatchedMovie();
+
+        }
+
+
+        /* =========================================================
+           CLOSE TRAILER
+        ========================================================= */
+
+        function closeTrailer(event) {
+
+            if (
+                event &&
+                event.target.id !==
+                "trailerModal"
+            ) {
+
+                return;
+
+            }
+
+
+            document
+                .getElementById(
+                    "trailerModal"
+                )
+                .classList
+                .remove("active");
+
+
+            document.getElementById(
+                "trailerFrameWrap"
+            ).innerHTML = "";
+
+        }
+
+
+        /* =========================================================
+           RECORD WATCHED
+        ========================================================= */
+
+        async function recordWatchedMovie() {
+
+            if (!currentMovieId) {
+
+                return false;
+
+            }
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/watched",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                movie_id:
+                                    currentMovieId
+                            })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    data &&
+                    data.success &&
+                    data.created
+                ) {
+
+                    const watched =
+                        document.getElementById(
+                            "statWatched"
+                        );
+
+
+                    if (watched) {
+
+                        const value =
+                            Number(
+                                watched.textContent
+                            ) || 0;
+
+
+                        watched.textContent =
+                            value + 1;
+
+                    }
+
+
+                    return true;
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+            }
+
+
+            return false;
+
+        }
+
+
+        /* =========================================================
+           REVIEW STAR INPUT
+        ========================================================= */
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const starInput =
+                    document.getElementById(
+                        "starInput"
+                    );
+
+
+                if (!starInput) return;
+
+
+                const stars =
+                    Array.from(
+                        starInput.querySelectorAll(
+                            "span"
+                        )
+                    );
+
+
+                stars.forEach(
+                    star => {
+
+
+                        star.addEventListener(
+                            "click",
+                            function () {
+
+                                selectedReviewRating =
+                                    Number(
+                                        star.dataset.value
+                                    );
+
+
+                                highlightStars(
+                                    stars,
+                                    selectedReviewRating
+                                );
+
+                            }
+                        );
+
+
+                        star.addEventListener(
+                            "mouseenter",
+                            function () {
+
+                                highlightStars(
+                                    stars,
+                                    Number(
+                                        star.dataset.value
+                                    )
+                                );
+
+                            }
+                        );
+
+                    }
+                );
+
+
+                starInput.addEventListener(
+                    "mouseleave",
+                    function () {
+
+                        highlightStars(
+                            stars,
+                            selectedReviewRating
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        /* =========================================================
+           HIGHLIGHT STARS
+        ========================================================= */
+
+        function highlightStars(
+            stars,
+            value
+        ) {
+
+            stars.forEach(
+                star => {
+
+                    star.classList.toggle(
+                        "filled",
+                        Number(
+                            star.dataset.value
+                        ) <= value
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =========================================================
+           STATIC STARS
+        ========================================================= */
+
+        function renderStaticStars(value) {
+
+            const rounded =
+                Math.round(
+                    Number(value) || 0
+                );
+
+
+            let output = "";
+
+
+            for (
+                let i = 1;
+                i <= 5;
+                i++
+            ) {
+
+                output += `
+
+            <span
+                class="${i <= rounded ? "filled" : ""}">
+
+                ★
+
+            </span>
+
+        `;
+
+            }
+
+
+            return output;
+
+        }
+
+
+        /* =========================================================
+           LOAD REVIEWS
+        ========================================================= */
+
+        async function renderReviews(movieId) {
+
+            selectedReviewRating = 0;
+
+
+            const starInput =
+                document.getElementById(
+                    "starInput"
+                );
+
+
+            if (starInput) {
+
+                highlightStars(
+                    Array.from(
+                        starInput.querySelectorAll(
+                            "span"
+                        )
+                    ),
+                    0
+                );
+
+            }
+
+
+            document.getElementById(
+                "reviewText"
+            ).value = "";
+
+
+            document.getElementById(
+                "reviewNote"
+            ).textContent = "";
+
+
+            const list =
+                document.getElementById(
+                    "reviewList"
+                );
+
+
+            list.innerHTML =
+                `<p class="review-empty">
+            Loading reviews...
+         </p>`;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/api/movies/${movieId}/reviews`
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!data.success) {
+
+                    list.innerHTML =
+                        `<p class="review-empty">
+                    Couldn't load reviews.
+                 </p>`;
+
+                    return;
+
+                }
+
+
+                document.getElementById(
+                    "reviewsAvg"
+                ).textContent =
+                    Number(
+                        data.average_rating || 0
+                    ).toFixed(1);
+
+
+                document.getElementById(
+                    "reviewsAvgStars"
+                ).innerHTML =
+                    renderStaticStars(
+                        data.average_rating
+                    );
+
+
+                document.getElementById(
+                    "reviewsCount"
+                ).textContent =
+
+                    data.total_reviews > 0
+
+                        ? `${data.total_reviews} review${data.total_reviews === 1 ? "" : "s"}`
+
+                        : "No reviews yet";
+
+
+                list.innerHTML =
+
+                    data.reviews &&
+                        data.reviews.length
+
+                        ? data.reviews
+                            .map(
+                                review => `
+
+                            <div class="review-item">
+
+                                <div class="review-item-head">
+
+                                    <span class="review-author">
+
+                                        ${escapeHtml(
+                                    review.first_name
+                                )}
+
+                                        ${escapeHtml(
+                                    review.last_name
+                                )}
+
+                                    </span>
+
+
+                                    <span class="review-item-stars">
+
+                                        ${renderStaticStars(
+                                    review.rating
+                                )}
+
+                                    </span>
+
+                                </div>
+
+
+                                <p class="review-item-text">
+
+                                    ${escapeHtml(
+                                    review.review_text
+                                )}
+
+                                </p>
+
+                            </div>
+
+                        `
+                            )
+                            .join("")
+
+                        : `
+
+                    <p class="review-empty">
+
+                        No reviews yet.
+                        Be the first to review this movie!
+
+                    </p>
+
+                `;
+
+
+                const submitBtn =
+                    document.getElementById(
+                        "submitReviewBtn"
+                    );
+
+
+                const note =
+                    document.getElementById(
+                        "reviewNote"
+                    );
+
+
+                if (data.user_has_reviewed) {
+
+                    submitBtn.disabled = true;
+
+                    note.textContent =
+                        "You've already reviewed this movie.";
+
+                }
+
+                else {
+
+                    submitBtn.disabled = false;
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                list.innerHTML =
+                    `<p class="review-empty">
+                Couldn't load reviews.
+             </p>`;
+
+            }
+
+        }
+
+
+        /* =========================================================
+           SUBMIT REVIEW
+        ========================================================= */
+
+        async function submitReview() {
+
+            if (!currentMovieId) return;
+
+
+            const note =
+                document.getElementById(
+                    "reviewNote"
+                );
+
+
+            const text =
+                document.getElementById(
+                    "reviewText"
+                ).value.trim();
+
+
+            if (
+                selectedReviewRating < 1
+            ) {
+
+                note.textContent =
+                    "Please select a star rating.";
+
+                return;
+
+            }
+
+
+            if (!text) {
+
+                note.textContent =
+                    "Please write a short review.";
+
+                return;
+
+            }
+
+
+            const submitBtn =
+                document.getElementById(
+                    "submitReviewBtn"
+                );
+
+
+            submitBtn.disabled = true;
+
+            note.textContent =
+                "Submitting...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/reviews",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                movie_id:
+                                    currentMovieId,
+
+                                rating:
+                                    selectedReviewRating,
+
+                                text:
+                                    text
+
+                            })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (data.success) {
+
+                    note.textContent =
+                        "Thanks! Your review was submitted and is awaiting approval.";
+
+
+                    document.getElementById(
+                        "reviewText"
+                    ).value = "";
+
+
+                    showProfileToast(
+                        "Review submitted successfully."
+                    );
+
+                    if (currentMovie) {
+                        addReviewCard(currentMovie.title, currentMovie.id, selectedReviewRating, text);
+                    }
+
+                    await renderReviews(
+                        currentMovieId
+                    );
+
+                    loadProfileRecommendations();
+
+                }
+
+                else {
+
+                    submitBtn.disabled = false;
+
+                    note.textContent =
+                        data.message ||
+                        "Something went wrong.";
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                submitBtn.disabled = false;
+
+                note.textContent =
+                    "Something went wrong. Please try again.";
+
+            }
+
+        }
+
+
+        /* =========================================================
+           PROFILE TOAST
+        ========================================================= */
+
+        function showProfileToast(message) {
+
+            let container =
+                document.getElementById(
+                    "profileToastContainer"
+                );
+
+
+            if (!container) {
+
+                container =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                container.id =
+                    "profileToastContainer";
+
+
+                container.style.position =
+                    "fixed";
+
+                container.style.bottom =
+                    "30px";
+
+                container.style.right =
+                    "30px";
+
+                container.style.zIndex =
+                    "99999";
+
+
+                document.body.appendChild(
+                    container
+                );
+
+            }
+
+
+            const toast =
+                document.createElement(
+                    "div"
+                );
+
+
+            toast.style.background =
+                "#181818";
+
+
+            toast.style.color =
+                "white";
+
+
+            toast.style.padding =
+                "14px 20px";
+
+
+            toast.style.borderRadius =
+                "12px";
+
+
+            toast.style.marginTop =
+                "10px";
+
+
+            toast.style.boxShadow =
+                "0 10px 30px rgba(0,0,0,.4)";
+
+
+            toast.innerHTML =
+                `✓ ${escapeHtml(message)}`;
+
+
+            container.appendChild(
+                toast
+            );
+
+
+            setTimeout(
+                () => toast.remove(),
+                2500
+            );
+
+        }
+
+
+        /* =========================================================
+           PROFILE COUNTS
+        ========================================================= */
+
+        function updateProfileCounts({
+            watchlistDelta = 0,
+            favoritesDelta = 0
+        }) {
+
+            const watchlistElements = [
+
+                document.getElementById(
+                    "watchlistCount"
+                ),
+
+                document.getElementById(
+                    "statWatchlist"
+                )
+
+            ];
+
+
+            watchlistElements.forEach(
+                element => {
+
+                    if (!element) return;
+
+
+                    const current =
+                        Number(
+                            element.textContent
+                                .replace(
+                                    /[^0-9]/g,
+                                    ""
+                                )
+                        ) || 0;
+
+
+                    element.textContent =
+                        element.id ===
+                            "watchlistCount"
+
+                            ? `(${Math.max(
+                                0,
+                                current +
+                                watchlistDelta
+                            )})`
+
+                            : Math.max(
+                                0,
+                                current +
+                                watchlistDelta
+                            );
+
+                }
+            );
+
+
+            const favoriteElements = [
+
+                document.getElementById(
+                    "favCount"
+                ),
+
+                document.getElementById(
+                    "statFavorites"
+                )
+
+            ];
+
+
+            favoriteElements.forEach(
+                element => {
+
+                    if (!element) return;
+
+
+                    const current =
+                        Number(
+                            element.textContent
+                                .replace(
+                                    /[^0-9]/g,
+                                    ""
+                                )
+                        ) || 0;
+
+
+                    element.textContent =
+                        element.id ===
+                            "favCount"
+
+                            ? `(${Math.max(
+                                0,
+                                current +
+                                favoritesDelta
+                            )})`
+
+                            : Math.max(
+                                0,
+                                current +
+                                favoritesDelta
+                            );
+
+                }
+            );
+
+        }
+
+
+        /* =========================================================
+           REMOVE WATCHLIST
+        ========================================================= */
+
+        async function removeWatchlist(movieId) {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/watchlist/remove",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                movie_id:
+                                    movieId
+                            })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    alert(
+                        data.message ||
+                        "Could not remove movie from watchlist."
+                    );
+
+                    return;
+
+                }
+
+                userWatchlistIds.delete(Number(movieId));
+
+
+                const card =
+                    document.getElementById(
+                        `watchlist-movie-${movieId}`
+                    );
+
+
+                if (card) {
+
+                    card.remove();
+
+                }
+
+
+                updateProfileCounts({
+                    watchlistDelta: -1
+                });
+
+
+                /* LOCAL STORAGE */
+
+                const watchlist =
+                    getLocalWatchlist();
+
+
+                saveLocalWatchlist(
+                    watchlist.filter(
+                        id =>
+                            String(id) !==
+                            String(movieId)
+                    )
+                );
+
+
+                /* MODAL */
+
+                if (
+                    String(currentMovieId) ===
+                    String(movieId)
+                ) {
+
+                    currentMovieInWatchlist =
+                        false;
+
+                    updateModalButtons();
+
+                }
+
+
+                /* EMPTY */
+
+                if (
+                    !document.querySelector(
+                        "#watchlistPreview .movie-card"
+                    )
+                ) {
+
+                    document.getElementById(
+                        "watchlistPreview"
+                    ).innerHTML = `
+
+                <p class="profile-empty">
+
+                    No movies in watchlist.
+
+                </p>
+
+            `;
+
+                }
+
+                loadProfileRecommendations();
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Server error removing from watchlist."
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           REMOVE FAVORITE
+        ========================================================= */
+
+        async function removeFavorite(movieId) {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/favorites/remove",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                movie_id:
+                                    movieId
+                            })
+
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    !response.ok ||
+                    !data.success
+                ) {
+
+                    alert(
+                        data.message ||
+                        "Could not remove movie from favorites."
+                    );
+
+                    return;
+
+                }
+
+                userFavoriteIds.delete(Number(movieId));
+
+
+                const card =
+                    document.getElementById(
+                        `favorite-movie-${movieId}`
+                    );
+
+
+                if (card) {
+
+                    card.remove();
+
+                }
+
+
+                updateProfileCounts({
+                    favoritesDelta: -1
+                });
+
+
+                /* LOCAL STORAGE */
+
+                const favorites =
+                    getLocalFavorites();
+
+
+                saveLocalFavorites(
+                    favorites.filter(
+                        id =>
+                            String(id) !==
+                            String(movieId)
+                    )
+                );
+
+
+                /* MODAL */
+
+                if (
+                    String(currentMovieId) ===
+                    String(movieId)
+                ) {
+
+                    currentMovieIsFavorite =
+                        false;
+
+                    updateModalButtons();
+
+                }
+
+
+                /* EMPTY */
+
+                if (
+                    !document.querySelector(
+                        "#favoritesPreview .movie-card"
+                    )
+                ) {
+
+                    document.getElementById(
+                        "favoritesPreview"
+                    ).innerHTML = `
+
+                <p class="profile-empty">
+
+                    No favorite movies.
+
+                </p>
+
+            `;
+
+                }
+
+                loadProfileRecommendations();
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Server error removing from favorites."
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           KEYBOARD ESCAPE
+        ========================================================= */
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    closeModalDirect();
+
+                    closeTrailer();
+
+                    closeEditModal();
+
+                }
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>

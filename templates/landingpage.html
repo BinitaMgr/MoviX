@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movix — Premium Movie Recommendations</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="/static/landing.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-content">
+      <a href="#" style="text-decoration:none;" onclick="window.scrollTo(0,0)">
+        <span style="font-size:24px;font-weight:900;">
+          <span style="color:var(--primary)">Mo</span>Vix
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#trending" class="nav-link" onclick="scrollToSection('trending')">Trending</a>
+        <a href="#genres" class="nav-link" onclick="scrollToSection('genres')">Genres</a>
+        <a href="#recommend" class="nav-link" onclick="scrollToSection('recommend')">Recommend</a>
+        <a href="#watchlist" class="nav-link" onclick="scrollToSection('watchlist')">My List</a>
+      </div>
+      <div class="nav-actions">
+
+  <!-- Watchlist Button -->
+  <button class="btn btn-secondary btn-icon"
+          onclick="scrollToSection('watchlist')"
+          title="Watchlist">
+    <svg width="18" height="18" viewBox="0 0 24 24"
+         fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+    </svg>
+  </button>
+
+  <!-- User/Login Button -->
+ <button class="btn btn-secondary btn-icon"
+        onclick="window.location.href='/login'"
+        title="Login">
+  <svg width="18" height="18" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20 21a8 8 0 0 0-16 0"/>
+    <circle cx="12" cy="7" r="4"/>
+  </svg>
+</button>
+
+</div>
+    </div>
+  </nav>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <div>
+        <div class="hero-badge">
+          <span style="color:#22c55e;">●</span> Now Streaming
+        </div>
+        <h1 class="hero-title">Discover Your<br/><span>Next Favorite</span> Film</h1>
+        <p class="hero-desc">Personalized movie recommendations from a curated collection of cinema's finest. Find the perfect movie for any mood.</p>
+        <div class="search-box">
+          <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" class="search-input" id="heroSearch" placeholder="Search movies, genres..." oninput="handleSearch(this.value)">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <!-- Fixed 3D Carousel -->
+      <div class="hero-carousel-wrapper">
+        <div class="hero-carousel">
+          <div class="carousel-track" id="carouselTrack"></div>
+        </div>
+        <div class="carousel-controls">
+          <button onclick="carouselPrev()" aria-label="Previous">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button onclick="carouselNext()" aria-label="Next">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending -->
+  <section id="trending" class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Trending Now</h2>
+        <p class="section-subtitle">Most popular movies this week</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="sortMovies('popularity', this)">Popular</button>
+        <button class="tab" onclick="sortMovies('rating', this)">Top Rated</button>
+        <button class="tab" onclick="sortMovies('year', this)">Latest</button>
+      </div>
+    </div>
+    <div class="movie-scroll" id="trendingGrid"></div>
+  </section>
+
+  <!-- Genres -->
+  <section id="genres" class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Browse by Genre</h2>
+        <p class="section-subtitle">Find movies that match your taste</p>
+      </div>
+    </div>
+    <div class="genre-list" id="genreChips"></div>
+    <div class="movie-grid" id="genreGrid"></div>
+  </section>
+
+  <!-- Top Rated -->
+  <section id="top-rated" class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Top Rated</h2>
+        <p class="section-subtitle">Highest rated films of all time</p>
+      </div>
+    </div>
+    <div class="movie-grid" id="topRatedGrid"></div>
+  </section>
+
+  <!-- Recommendation Engine -->
+  <section id="recommend" class="section">
+    <div class="section-header" style="justify-content:center;text-align:center;">
+      <div>
+        <h2 class="section-title" style="font-size:32px;">Get Personalized Recommendations</h2>
+        <p class="section-subtitle">Tell us your preferences and we'll find the perfect movie</p>
+      </div>
+    </div>
+    <div class="rec-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Genre</label>
+          <select class="form-select" id="recGenre"><option value="">All Genres</option></select>
+        </div>
+        <div class="form-group">
+          <label>Mood</label>
+          <select class="form-select" id="recMood">
+            <option value="">Any Mood</option>
+            <option value="excited">Action-Packed</option>
+            <option value="thoughtful">Thought-Provoking</option>
+            <option value="emotional">Emotional</option>
+            <option value="happy">Feel-Good</option>
+            <option value="scared">Thrilling</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Language</label>
+          <select class="form-select" id="recLanguage"><option value="">All Languages</option></select>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <select class="form-select" id="recYear"><option value="">Any Year</option></select>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary" style="padding:14px 32px;font-size:16px;" onclick="getRecommendations()">Find Movies</button>
+      </div>
+      <div id="recResults" style="margin-top:40px;display:none;">
+        <h3 style="font-size:20px;font-weight:700;margin-bottom:20px;">
+          Recommended For You <span style="color:var(--text-muted);font-weight:400;" id="recCount"></span>
+        </h3>
+        <div class="movie-grid" id="recGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watchlist -->
+  <section id="watchlist" class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">My Watchlist</h2>
+        <p class="section-subtitle">Movies you want to watch</p>
+      </div>
+    </div>
+    <div id="watchlistGrid"></div>
+  </section>
+
+  <!-- Favorites -->
+  <section id="favorites" class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">My Favorites</h2>
+        <p class="section-subtitle">Movies you love</p>
+      </div>
+    </div>
+    <div id="favGrid"></div>
+  </section>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="movieModal" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-poster" id="modalPoster">
+        <button class="modal-close" onclick="closeModalDirect()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-content">
+        <div class="modal-tags" id="modalTags"></div>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-meta">
+          <span style="color:#f5c518;font-weight:600;">★ <span id="modalRating"></span></span>
+          <span id="modalYear"></span>
+          <span id="modalLang"></span>
+          <span id="modalGenre"></span>
+        </div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            Watch Trailer
+          </button>
+          <button class="btn btn-secondary" id="modalWatchlistBtn" onclick="toggleWatchlistModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+            <span id="modalWatchlistText">Watchlist</span>
+          </button>
+          <button class="btn btn-secondary" id="modalFavBtn" onclick="toggleFavModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            <span id="modalFavText">Favorite</span>
+          </button>
+        </div>
+        <h3 class="modal-section-title">Similar Movies</h3>
+        <div class="movie-scroll" id="modalSimilar"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>© 2026 Movix. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // MOVIE DATABASE WITH REAL TMDB POSTERS
+    // ==========================================
+    const movies = [
+      { id:1, title:"The Dark Knight", rating:9.0, genre:"Action", year:2008, language:"English", popularity:98, mood:"excited", description:"When the menace known as the Joker wreaks havoc on Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.", poster:"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" },
+      { id:2, title:"Inception", rating:8.8, genre:"Sci-Fi", year:2010, language:"English", popularity:95, mood:"thoughtful", description:"A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.", poster:"https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg" },
+      { id:3, title:"Interstellar", rating:8.7, genre:"Sci-Fi", year:2014, language:"English", popularity:96, mood:"thoughtful", description:"A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival as Earth becomes uninhabitable.", poster:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg" },
+      { id:4, title:"The Shawshank Redemption", rating:9.3, genre:"Drama", year:1994, language:"English", popularity:99, mood:"emotional", description:"Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.", poster:"https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg" },
+      { id:5, title:"Pulp Fiction", rating:8.9, genre:"Crime", year:1994, language:"English", popularity:93, mood:"excited", description:"The lives of two mob hitmen, a boxer, a gangster and his wife intertwine in four tales of violence and redemption.", poster:"https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg" },
+      { id:6, title:"The Matrix", rating:8.7, genre:"Sci-Fi", year:1999, language:"English", popularity:94, mood:"excited", description:"When a beautiful stranger leads computer hacker Neo to a forbidding underworld, he discovers the shocking truth.", poster:"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg" },
+      { id:7, title:"Forrest Gump", rating:8.8, genre:"Drama", year:1994, language:"English", popularity:97, mood:"happy", description:"The presidencies of Kennedy and Johnson, the Vietnam War, the Watergate scandal unfold from the perspective of an Alabama man with an IQ of 75.", poster:"https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg" },
+      { id:8, title:"Fight Club", rating:8.8, genre:"Drama", year:1999, language:"English", popularity:91, mood:"excited", description:"An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into much more.", poster:"https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg" },
+      { id:9, title:"The Godfather", rating:9.2, genre:"Crime", year:1972, language:"English", popularity:97, mood:"thoughtful", description:"The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant youngest son.", poster:"https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" },
+      { id:10, title:"Parasite", rating:8.5, genre:"Thriller", year:2019, language:"Korean", popularity:92, mood:"scared", description:"Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.", poster:"https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg" },
+      { id:11, title:"Spirited Away", rating:8.6, genre:"Animation", year:2001, language:"Japanese", popularity:90, mood:"happy", description:"During her family's move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches and spirits.", poster:"https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg" },
+      { id:12, title:"The Silence of the Lambs", rating:8.6, genre:"Thriller", year:1991, language:"English", popularity:87, mood:"scared", description:"A young F.B.I. cadet must receive the help of an incarcerated and manipulative cannibal killer to help catch another serial killer.", poster:"https://image.tmdb.org/t/p/w500/uS9m8OBk1A8eM9I042bx8XXpqAq.jpg" },
+      { id:13, title:"Gladiator", rating:8.5, genre:"Action", year:2000, language:"English", popularity:91, mood:"excited", description:"A former Roman General sets out to exact vengeance against the corrupt emperor who murdered his family and sent him into slavery.", poster:"https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg" },
+      { id:14, title:"The Departed", rating:8.5, genre:"Crime", year:2006, language:"English", popularity:88, mood:"scared", description:"An undercover cop and a mole in the police attempt to identify each other while infiltrating an Irish gang in South Boston.", poster:"https://image.tmdb.org/t/p/w500/nT97ifVT2J1yMQmeq20Qblg61T.jpg" },
+      { id:15, title:"Whiplash", rating:8.5, genre:"Drama", year:2014, language:"English", popularity:86, mood:"excited", description:"A promising young drummer enrolls at a cut-throat music conservatory where his dreams of greatness are mentored by an intense instructor.", poster:"https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg" },
+      { id:16, title:"Get Out", rating:7.7, genre:"Horror", year:2017, language:"English", popularity:89, mood:"scared", description:"A young African-American visits his white girlfriend's parents for the weekend, where his simmering uneasiness eventually reaches a boiling point.", poster:"https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg" },
+      { id:17, title:"Joker", rating:8.4, genre:"Drama", year:2019, language:"English", popularity:93, mood:"emotional", description:"During the 1980s, a failed stand-up comedian is driven insane and turns to a life of crime and chaos in Gotham City.", poster:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg" },
+      { id:18, title:"Dune", rating:8.0, genre:"Sci-Fi", year:2021, language:"English", popularity:91, mood:"thoughtful", description:"A noble family becomes embroiled in a war for control over the galaxy's most valuable asset while its heir becomes troubled by visions of a dark future.", poster:"https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg" },
+      { id:19, title:"Everything Everywhere All at Once", rating:8.0, genre:"Sci-Fi", year:2022, language:"English", popularity:94, mood:"happy", description:"An aging Chinese immigrant is swept up in an insane adventure, where she alone can save the world by exploring other universes.", poster:"https://image.tmdb.org/t/p/w500/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg" },
+      { id:20, title:"La La Land", rating:8.0, genre:"Romance", year:2016, language:"English", popularity:88, mood:"emotional", description:"While navigating their careers in Los Angeles, a pianist and an actress fall in love while attempting to reconcile their aspirations.", poster:"https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg" },
+      { id:21, title:"Mad Max: Fury Road", rating:8.1, genre:"Action", year:2015, language:"English", popularity:92, mood:"excited", description:"In a post-apocalyptic wasteland, a woman rebels against a tyrannical ruler in search for her homeland.", poster:"https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg" },
+      { id:22, title:"The Grand Budapest Hotel", rating:8.1, genre:"Comedy", year:2014, language:"English", popularity:85, mood:"happy", description:"A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.", poster:"https://image.tmdb.org/t/p/w500/nX5XotM9yprCKarRH4fzOq1VM1J.jpg" },
+      { id:23, title:"Blade Runner 2049", rating:8.0, genre:"Sci-Fi", year:2017, language:"English", popularity:87, mood:"thoughtful", description:"Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard.", poster:"https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg" },
+      { id:24, title:"Coco", rating:8.4, genre:"Animation", year:2017, language:"English", popularity:93, mood:"happy", description:"Aspiring musician Miguel, confronted with his family's ancestral ban on music, enters the Land of the Dead.", poster:"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg" },
+      { id:25, title:"Arrival", rating:7.9, genre:"Sci-Fi", year:2016, language:"English", popularity:85, mood:"thoughtful", description:"A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear around the world.", poster:"https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg" },
+      { id:26, title:"Avengers: Endgame", rating:8.4, genre:"Action", year:2019, language:"English", popularity:97, mood:"excited", description:"After the devastating events of Infinity War, the universe is in ruins. The Avengers assemble once more to reverse Thanos' actions.", poster:"https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg" },
+      { id:27, title:"Oppenheimer", rating:8.5, genre:"Drama", year:2023, language:"English", popularity:96, mood:"thoughtful", description:"The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.", poster:"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg" },
+      { id:28, title:"The Batman", rating:7.8, genre:"Action", year:2022, language:"English", popularity:92, mood:"excited", description:"When a sadistic serial killer begins murdering key political figures in Gotham, Batman is forced to investigate.", poster:"https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg" },
+      { id:29, title:"Spider-Man: Into the Spider-Verse", rating:8.4, genre:"Animation", year:2018, language:"English", popularity:94, mood:"happy", description:"Teen Miles Morales becomes the Spider-Man of his reality, and crosses paths with counterparts from other dimensions.", poster:"https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg" },
+      { id:30, title:"Dune: Part Two", rating:8.6, genre:"Sci-Fi", year:2024, language:"English", popularity:95, mood:"excited", description:"Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family.", poster:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg" },
+      { id:31, title:"Inside Out 2", rating:7.6, genre:"Animation", year:2024, language:"English", popularity:93, mood:"happy", description:"A sequel that features Riley entering her teenage years and encountering brand-new emotions.", poster:"https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg" },
+      { id:32, title:"The Prestige", rating:8.5, genre:"Thriller", year:2006, language:"English", popularity:90, mood:"scared", description:"After a tragic accident, two stage magicians engage in a battle to create the ultimate illusion.", poster:"https://image.tmdb.org/t/p/w500/tRNlZbgNCNOpLpbPEz5L8G8A0JN.jpg" },
+      { id:33, title:"Goodfellas", rating:8.7, genre:"Crime", year:1990, language:"English", popularity:89, mood:"excited", description:"The story of Henry Hill and his life in the mob, covering his relationship with his wife Karen and his mob partners.", poster:"https://image.tmdb.org/t/p/w500/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg" },
+      { id:34, title:"Se7en", rating:8.6, genre:"Thriller", year:1995, language:"English", popularity:91, mood:"scared", description:"Two detectives hunt a serial killer who uses the seven deadly sins as his motives.", poster:"https://image.tmdb.org/t/p/w500/6yoghtyTpznpBik8BEmJ6Jah5gZ.jpg" },
+      { id:35, title:"The Lion King", rating:8.5, genre:"Animation", year:1994, language:"English", popularity:94, mood:"emotional", description:"Lion prince Simba and his father are targeted by his bitter uncle, who wants to ascend the throne himself.", poster:"https://image.tmdb.org/t/p/w500/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg" },
+      { id:36, title:"The Green Mile", rating:8.6, genre:"Drama", year:1999, language:"English", popularity:87, mood:"emotional", description:"The lives of guards on Death Row are affected by one of their charges: a black man accused of child murder and rape.", poster:"https://image.tmdb.org/t/p/w500/velWPhVMQeQKcxggNEU8YmIo52R.jpg" },
+      { id:37, title:"Saving Private Ryan", rating:8.6, genre:"Action", year:1998, language:"English", popularity:90, mood:"emotional", description:"Following the Normandy Landings, a group of U.S. soldiers go behind enemy lines to retrieve a paratrooper.", poster:"https://image.tmdb.org/t/p/w500/uqx37cS8cpHg8U35f9U5IBlrCV3.jpg" },
+      { id:38, title:"WALL·E", rating:8.4, genre:"Animation", year:2008, language:"English", popularity:92, mood:"happy", description:"In the distant future, a small waste-collecting robot embarks on a space journey that will decide the fate of humankind.", poster:"https://image.tmdb.org/t/p/w500/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg" },
+      { id:39, title:"American History X", rating:8.5, genre:"Drama", year:1998, language:"English", popularity:85, mood:"emotional", description:"A former neo-nazi skinhead tries to prevent his younger brother from going down the same wrong path.", poster:"https://image.tmdb.org/t/p/w500/fXepRAYOx1qC3wju7XdDGx60775.jpg" },
+      { id:40, title:"Spider-Man: No Way Home", rating:8.2, genre:"Action", year:2021, language:"English", popularity:93, mood:"excited", description:"With Spider-Man's identity revealed, Peter asks Doctor Strange for help. Dangerous foes from other worlds appear.", poster:"https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg" },
+      { id:41, title:"The Wolf of Wall Street", rating:8.2, genre:"Comedy", year:2013, language:"English", popularity:89, mood:"excited", description:"Based on the true story of Jordan Belfort, from his rise to a wealthy stock-broker to his fall involving crime.", poster:"https://image.tmdb.org/t/p/w500/34m2tygAYBGqA9MXKhRDtzYd4MR.jpg" },
+      { id:42, title:"Toy Story", rating:8.3, genre:"Animation", year:1995, language:"English", popularity:92, mood:"happy", description:"A cowboy doll is profoundly threatened and jealous when a new spaceman figure supplants him as top toy.", poster:"https://image.tmdb.org/t/p/w500/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg" },
+      { id:43, title:"Up", rating:8.3, genre:"Animation", year:2009, language:"English", popularity:91, mood:"emotional", description:"78-year-old Carl Fredricksen travels to Paradise Falls in his house equipped with balloons, inadvertently taking a young stowaway.", poster:"https://image.tmdb.org/t/p/w500/vpbaStTMt8qqXaEgnOR2EE4DNJk.jpg" },
+      { id:44, title:"Finding Nemo", rating:8.2, genre:"Animation", year:2003, language:"English", popularity:90, mood:"happy", description:"After his son is captured in the Great Barrier Reef and taken to Sydney, a timid clownfish sets out on a journey to bring him home.", poster:"https://image.tmdb.org/t/p/w500/eHuGQ10FUzJ1cOYXRnGJb3f4r4s.jpg" },
+      { id:45, title:"Shutter Island", rating:8.2, genre:"Thriller", year:2010, language:"English", popularity:88, mood:"scared", description:"In 1954, a U.S. Marshal investigates the disappearance of a murderer who escaped from a hospital for the criminally insane.", poster:"https://image.tmdb.org/t/p/w500/52d7CAj6MBZfSsQlVj4YX1kNn4r.jpg" },
+      { id:46, title:"The Truman Show", rating:8.2, genre:"Comedy", year:1998, language:"English", popularity:90, mood:"thoughtful", description:"An insurance salesman discovers his whole life is actually a reality TV show.", poster:"https://image.tmdb.org/t/p/w500/vuza0WqY239yBXOadKlGwJsZJFE.jpg" },
+      { id:47, title:"A Beautiful Mind", rating:8.2, genre:"Drama", year:2001, language:"English", popularity:86, mood:"emotional", description:"After John Nash, a brilliant but asocial mathematician, accepts secret work in cryptography, his life takes a turn for the nightmarish.", poster:"https://image.tmdb.org/t/p/w500/zwzWCmH72OSC9NA0ipoqw5Zjya8.jpg" },
+      { id:48, title:"Reservoir Dogs", rating:8.3, genre:"Crime", year:1992, language:"English", popularity:84, mood:"excited", description:"When a simple jewelry heist goes horribly wrong, the surviving criminals begin to suspect that one of them is a police informant.", poster:"https://image.tmdb.org/t/p/w500/xi8Iu6qyTfyZVDVy60raIOXJxDI.jpg" },
+      { id:49, title:"Back to the Future", rating:8.5, genre:"Sci-Fi", year:1985, language:"English", popularity:93, mood:"happy", description:"Marty McFly, a 17-year-old high school student, is accidentally sent thirty years into the past in a time-traveling DeLorean.", poster:"https://image.tmdb.org/t/p/w500/fNOH9f1aA7XRTzl1sAOx9iF553Q.jpg" },
+      { id:50, title:"The Intouchables", rating:8.5, genre:"Comedy", year:2011, language:"French", popularity:90, mood:"happy", description:"After he becomes a quadriplegic from a paragliding accident, an aristocrat hires a young man from the projects to be his caregiver.", poster:"https://image.tmdb.org/t/p/w500/323BP0itpxTsO0skTwdnVmf7YC9.jpg" }
+    ];
+
+    // ==========================================
+    // STATE
+    // ==========================================
+    let watchlist = JSON.parse(localStorage.getItem('movix_watchlist') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('movix_favorites') || '[]');
+    let currentMovieId = null;
+    let carouselIndex = 0;
+    let carouselItems = [];
+    let carouselAngle = 0;
+    let carouselCount = 6;
+    let carouselTimer = null;
+
+    // ==========================================
+    // UTILITIES
+    // ==========================================
+    function saveState() {
+      localStorage.setItem('movix_watchlist', JSON.stringify(watchlist));
+      localStorage.setItem('movix_favorites', JSON.stringify(favorites));
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span style="color:var(--primary);">✓</span> <span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getMovie(id) { return movies.find(m => m.id === id); }
+
+    // ==========================================
+    // MOVIE CARD
+    // ==========================================
+    function createMovieCard(movie, size = 'medium') {
+      const card = document.createElement('div');
+      card.className = `movie-card ${size}`;
+      card.onclick = () => openModal(movie.id);
+
+      const inWl = watchlist.includes(movie.id);
+      const inFav = favorites.includes(movie.id);
+
+      card.innerHTML = `
+        <div class="movie-poster">
+          <img src="${movie.poster}" alt="${movie.title}" loading="lazy" onerror="this.onerror=null;this.src='https://via.placeholder.com/500x750/1a1a1a/e50914?text=${encodeURIComponent(movie.title)}'">
+          <div class="movie-rating"><span class="star">★</span> ${movie.rating}</div>
+          <div class="movie-actions">
+            <button class="action-btn ${inWl ? 'active' : ''}" onclick="event.stopPropagation();toggleWatchlist(${movie.id})" title="Watchlist">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWl ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+            </button>
+            <button class="action-btn ${inFav ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite(${movie.id})" title="Favorite">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="${inFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="movie-info">
+          <h3 class="movie-title">${movie.title}</h3>
+          <div class="movie-meta">
+            <span>${movie.year}</span>
+            <span>•</span>
+            <span>${movie.genre}</span>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    // ==========================================
+    // RENDER
+    // ==========================================
+    function renderMovies(containerId, movieList, size = 'medium') {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      if (movieList.length === 0 && size === 'medium') {
+        container.className = 'empty-state';
+        container.innerHTML = `
+          <div class="empty-state-icon">🎬</div>
+          <div class="empty-state-title">No movies found</div>
+          <div class="empty-state-desc">Try changing your filters</div>
+        `;
+        return;
+      }
+      container.className = size === 'medium' && movieList.length > 10 ? 'movie-scroll' : 'movie-grid';
+      movieList.forEach(movie => container.appendChild(createMovieCard(movie, size)));
+    }
+
+    function renderTrending(sortBy = 'popularity') {
+      const sorted = [...movies].sort((a, b) => b[sortBy] - a[sortBy]);
+      renderMovies('trendingGrid', sorted.slice(0, 15), 'medium');
+    }
+
+    function renderTopRated() {
+      const sorted = [...movies].sort((a, b) => b.rating - a.rating);
+      renderMovies('topRatedGrid', sorted.slice(0, 10), 'medium');
+    }
+
+    function renderGenreChips() {
+      const genres = [...new Set(movies.map(m => m.genre))].sort();
+      const container = document.getElementById('genreChips');
+      container.innerHTML = `<div class="genre-chip active" onclick="filterGenre('All', this)">All</div>`;
+      genres.forEach(g => {
+        container.innerHTML += `<div class="genre-chip" onclick="filterGenre('${g}', this)">${g}</div>`;
+      });
+    }
+
+    function filterGenre(genre, el) {
+      document.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      const filtered = genre === 'All' ? movies : movies.filter(m => m.genre === genre);
+      renderMovies('genreGrid', filtered, 'medium');
+    }
+
+    function renderWatchlist() {
+      const wlMovies = movies.filter(m => watchlist.includes(m.id));
+      renderMovies('watchlistGrid', wlMovies, 'medium');
+    }
+
+    function renderFavorites() {
+      const favMovies = movies.filter(m => favorites.includes(m.id));
+      renderMovies('favGrid', favMovies, 'medium');
+    }
+
+    // ==========================================
+    // WATCHLIST / FAVORITES
+    // ==========================================
+    function toggleWatchlist(id) {
+      if (watchlist.includes(id)) {
+        watchlist = watchlist.filter(w => w !== id);
+        showToast('Removed from watchlist');
+      } else {
+        watchlist.push(id);
+        showToast('Added to watchlist');
+      }
+      saveState();
+      renderWatchlist();
+      renderFavorites();
+      if (currentMovieId) updateModalButtons();
+      // Re-render visible grids to update active states
+      renderTrending();
+      renderTopRated();
+      const activeGenre = document.querySelector('.genre-chip.active');
+      if (activeGenre) {
+        const g = activeGenre.textContent.trim();
+        const filtered = g === 'All' ? movies : movies.filter(m => m.genre === g);
+        renderMovies('genreGrid', filtered, 'medium');
+      }
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(f => f !== id);
+        showToast('Removed from favorites');
+      } else {
+        favorites.push(id);
+        showToast('Added to favorites');
+      }
+      saveState();
+      renderFavorites();
+      renderWatchlist();
+      if (currentMovieId) updateModalButtons();
+      renderTrending();
+      renderTopRated();
+      const activeGenre = document.querySelector('.genre-chip.active');
+      if (activeGenre) {
+        const g = activeGenre.textContent.trim();
+        const filtered = g === 'All' ? movies : movies.filter(m => m.genre === g);
+        renderMovies('genreGrid', filtered, 'medium');
+      }
+    }
+
+    function toggleWatchlistModal() {
+      if (!currentMovieId) return;
+      toggleWatchlist(currentMovieId);
+    }
+
+    function toggleFavModal() {
+      if (!currentMovieId) return;
+      toggleFavorite(currentMovieId);
+    }
+
+    function updateModalButtons() {
+      if (!currentMovieId) return;
+      const inWl = watchlist.includes(currentMovieId);
+      const inFav = favorites.includes(currentMovieId);
+      document.getElementById('modalWatchlistText').textContent = inWl ? 'In Watchlist' : 'Watchlist';
+      document.getElementById('modalFavText').textContent = inFav ? 'In Favorites' : 'Favorite';
+      document.getElementById('modalWatchlistBtn').classList.toggle('active', inWl);
+      document.getElementById('modalFavBtn').classList.toggle('active', inFav);
+    }
+
+    // ==========================================
+    // SEARCH
+    // ==========================================
+    function handleSearch(query) {
+      const results = document.getElementById('searchResults');
+      if (!query.trim()) { results.classList.add('hidden'); return; }
+      const q = query.toLowerCase();
+      const matches = movies.filter(m =>
+        m.title.toLowerCase().includes(q) ||
+        m.genre.toLowerCase().includes(q) ||
+        m.language.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      if (matches.length === 0) {
+        results.innerHTML = '<div class="search-result-item"><span style="color:var(--text-muted)">No movies found</span></div>';
+      } else {
+        results.innerHTML = matches.map(m => `
+          <div class="search-result-item" onclick="openModal(${m.id}); document.getElementById('searchResults').classList.add('hidden'); document.getElementById('heroSearch').value='';">
+            <div class="search-result-poster" style="background-image:url('${m.poster}')"></div>
+            <div>
+              <p style="font-weight:600;font-size:14px;">${m.title}</p>
+              <p style="font-size:12px;color:var(--text-muted);">${m.genre} • ${m.year} • ★ ${m.rating}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+      results.classList.remove('hidden');
+    }
+
+    function sortMovies(sortBy, btn) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTrending(sortBy);
+    }
+
+    // ==========================================
+    // MODAL
+    // ==========================================
+    function openModal(id) {
+      const movie = getMovie(id);
+      if (!movie) return;
+      currentMovieId = id;
+
+      document.getElementById('modalPoster').style.backgroundImage = `url('${movie.poster}')`;
+      document.getElementById('modalTitle').textContent = movie.title;
+      document.getElementById('modalRating').textContent = movie.rating;
+      document.getElementById('modalYear').textContent = movie.year;
+      document.getElementById('modalLang').textContent = movie.language;
+      document.getElementById('modalGenre').textContent = movie.genre;
+      document.getElementById('modalDesc').textContent = movie.description;
+      document.getElementById('modalTags').innerHTML = `
+        <span class="modal-tag">${movie.genre}</span>
+        <span class="modal-tag">${movie.year}</span>
+        <span class="modal-tag">${movie.language}</span>
+      `;
+
+      const similar = movies.filter(m => m.id !== id && (m.genre === movie.genre || m.mood === movie.mood)).slice(0, 6);
+      renderMovies('modalSimilar', similar, 'small');
+      updateModalButtons();
+
+      document.getElementById('movieModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e.target === e.currentTarget) closeModalDirect();
+    }
+
+    function closeModalDirect() {
+      document.getElementById('movieModal').classList.remove('active');
+      document.body.style.overflow = '';
+      currentMovieId = null;
+    }
+
+    // ==========================================
+    // RECOMMENDATION ENGINE
+    // ==========================================
+    function getRecommendations() {
+      const genre = document.getElementById('recGenre').value;
+      const mood = document.getElementById('recMood').value;
+      const language = document.getElementById('recLanguage').value;
+      const year = document.getElementById('recYear').value;
+
+      let results = [...movies];
+      if (genre) results = results.filter(m => m.genre === genre);
+      if (mood) results = results.filter(m => m.mood === mood);
+      if (language) results = results.filter(m => m.language === language);
+      if (year) results = results.filter(m => m.year === parseInt(year));
+
+      results.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById('recCount').textContent = `(${results.length} found)`;
+      document.getElementById('recResults').style.display = 'block';
+      renderMovies('recGrid', results.slice(0, 8), 'medium');
+      showToast(`Found ${results.length} movies for you!`);
+    }
+
+    // ==========================================
+    // CAROUSEL (FIXED)
+    // ==========================================
+    function initCarousel() {
+      const track = document.getElementById('carouselTrack');
+      track.innerHTML = '';
+
+      // Pick 6 featured movies
+      const featured = [
+        getMovie(27), // Oppenheimer
+        getMovie(30), // Dune 2
+        getMovie(19), // EEAAO
+        getMovie(17), // Joker
+        getMovie(26), // Avengers Endgame
+        getMovie(28), // The Batman
+      ];
+
+      carouselCount = featured.length;
+      carouselAngle = 360 / carouselCount;
+
+      // Calculate radius based on item width and count
+      // For 6 items with width 260px, radius ~ 280px works well
+      const radius = 280;
+
+      featured.forEach((movie, i) => {
+        const item = document.createElement('div');
+        item.className = 'carousel-item';
+        item.innerHTML = `
+          <img src="${movie.poster}" alt="${movie.title}" onerror="this.onerror=null;this.src='https://via.placeholder.com/260x390/1a1a1a/e50914?text=${encodeURIComponent(movie.title)}'">
+          <div class="carousel-item-overlay">
+            <h4>${movie.title}</h4>
+            <span>★ ${movie.rating}</span>
+          </div>
+        `;
+        // Position each item around the Y axis
+        const angle = carouselAngle * i;
+        item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+        item.onclick = () => openModal(movie.id);
+        track.appendChild(item);
+      });
+
+      carouselIndex = 0;
+      updateCarousel();
+
+      // Auto-rotate every 4 seconds
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        carouselNext();
+      }, 4000);
+    }
+
+    function updateCarousel() {
+      const track = document.getElementById('carouselTrack');
+      // Rotate the entire track
+      track.style.transform = `rotateY(${-carouselAngle * carouselIndex}deg)`;
+    }
+
+    function carouselNext() {
+      carouselIndex = (carouselIndex + 1) % carouselCount;
+      updateCarousel();
+    }
+
+    function carouselPrev() {
+      carouselIndex = (carouselIndex - 1 + carouselCount) % carouselCount;
+      updateCarousel();
+    }
+
+    // ==========================================
+    // FORM OPTIONS
+    // ==========================================
+    function populateSelects() {
+      const genres = [...new Set(movies.map(m => m.genre))].sort();
+      const languages = [...new Set(movies.map(m => m.language))].sort();
+      const years = [...new Set(movies.map(m => m.year))].sort((a, b) => b - a);
+
+      genres.forEach(g => document.getElementById('recGenre').innerHTML += `<option value="${g}">${g}</option>`);
+      languages.forEach(l => document.getElementById('recLanguage').innerHTML += `<option value="${l}">${l}</option>`);
+      years.forEach(y => document.getElementById('recYear').innerHTML += `<option value="${y}">${y}</option>`);
+    }
+
+    // ==========================================
+    // INIT
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initCarousel();
+      populateSelects();
+      renderGenreChips();
+      renderTrending();
+      renderTopRated();
+      renderWatchlist();
+      renderFavorites();
+      filterGenre('All', document.querySelector('.genre-chip.active'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box')) {
+        document.getElementById('searchResults').classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModalDirect();
+    });
+  </script>
+</body>
+</html>

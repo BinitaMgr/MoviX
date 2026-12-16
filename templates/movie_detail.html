@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.title }} — Movix</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/static/index.css">
+    <style>
+        body {
+            background: #050505;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        .detail-page {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 48px 14px 24px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .poster-panel {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            min-height: 420px;
+            background: #111;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .poster-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(5, 5, 5, 0.15), rgba(5, 5, 5, 0.95) 60%);
+            pointer-events: none;
+        }
+
+        .poster-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .detail-card {
+            background: rgba(10, 12, 18, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 24px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .detail-header {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .detail-title {
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            font-weight: 900;
+            line-height: 1.05;
+            margin: 0;
+        }
+
+        .detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .detail-tag {
+            display: inline-flex;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #d1d5db;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .detail-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-meta .pill {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #d1d5e0;
+            font-weight: 600;
+        }
+
+        .detail-description {
+            color: #cbd5e1;
+            line-height: 1.9;
+            font-size: 1rem;
+            max-width: 100%;
+        }
+
+        .detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .detail-actions button {
+            min-width: 130px;
+            justify-content: center;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            border-radius: 999px;
+            padding: 14px 24px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b3dff, #6d28d9);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            color: #f8fafc;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .btn-secondary.active {
+            background: rgba(99,102,241,0.18);
+            border-color: rgba(99,102,241,0.35);
+        }
+
+        .reviews-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        .reviews-summary {
+            display: grid;
+            grid-template-columns: 110px minmax(0, 1fr);
+            gap: 20px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 24px;
+            padding: 24px;
+            align-items: center;
+        }
+
+        .reviews-avg {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #facc15, #fb923c);
+            color: #0f172a;
+            font-size: 2rem;
+            font-weight: 800;
+            box-shadow: 0 20px 40px rgba(250, 204, 21, 0.25);
+        }
+
+        .reviews-avg-details {
+            display: grid;
+            gap: 10px;
+        }
+
+        .reviews-stars {
+            display: inline-flex;
+            gap: 4px;
+            font-size: 16px;
+            color: #facc15;
+            letter-spacing: 1px;
+        }
+
+        .review-form {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        .review-form-label {
+            color: #e2e8f0;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .star-input span {
+            font-size: 28px;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+            color: #4b5563;
+        }
+
+        .star-input span:hover,
+        .star-input span.filled {
+            transform: scale(1.2);
+            color: #facc15;
+        }
+
+        .review-textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .review-textarea:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.15);
+        }
+
+        #submitReviewBtn {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .review-note {
+            margin-top: 10px;
+            color: #22c55e;
+            font-size: 14px;
+        }
+
+        .review-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .review-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        .review-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .review-item-text {
+            color: #cbd5e1;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .review-empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 28px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px dashed rgba(255,255,255,0.08);
+        }
+
+        .similar-grid {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+        }
+
+        .similar-card {
+            width: 150px;
+            flex-shrink: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .similar-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .similar-card img {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            display: block;
+        }
+
+        .similar-card-body {
+            padding: 14px 12px 16px;
+        }
+
+        .similar-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            min-height: 42px;
+        }
+
+        .similar-card-rating {
+            font-size: 12px;
+            color: #facc15;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 18px;
+            background: rgba(15,23,42,0.96);
+            border: 1px solid rgba(148,163,184,0.15);
+            border-radius: 18px;
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+        }
+
+        @media (max-width: 1080px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            .poster-panel {
+                min-height: 540px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .detail-page {
+                padding: 80px 16px 40px;
+            }
+            .detail-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-content" style="max-width:1400px; margin:0 auto; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+            <a href="/home" style="text-decoration:none; color:inherit; font-size:24px; font-weight:900;">
+                <span style="color:var(--primary)">Mo</span>Vix
+            </a>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center;">
+                <a class="nav-link" href="/home">Home</a>
+                <a class="nav-link" href="/profile">Profile</a>
+                <a class="nav-link" href="/logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <main class="detail-page">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; margin-bottom:32px;">
+            <div>
+                <a class="back-link" href="/profile">← Back to Profile</a>
+                <h1 class="detail-title">{{ movie.title }}</h1>
+            </div>
+            <div class="detail-actions">
+                <button class="btn btn-primary" id="watchTrailerBtn" onclick="openTrailer()">
+                    ▶ Watch Trailer
+                </button>
+                <button class="btn btn-secondary{% if in_watchlist %} active{% endif %}" id="watchlistBtn" onclick="toggleWatchlist()">
+                    {{ 'Remove from Watchlist' if in_watchlist else 'Add to Watchlist' }}
+                </button>
+                <button class="btn btn-secondary{% if in_favorites %} active{% endif %}" id="favoriteBtn" onclick="toggleFavorite()">
+                    {{ 'Remove from Favorites' if in_favorites else 'Add to Favorites' }}
+                </button>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-poster" style="background-image: url('{{ movie.poster if movie.poster else '/static/images/no-poster.png' }}')"></div>
+
+            <div class="detail-content">
+                <div class="modal-tags" id="detailTags">
+                    {% for tag in (movie.genre or '').split(' ')[:4] %}
+                        {% if tag %}
+                        <span class="modal-tag">{{ tag }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="detail-meta">
+                    <span style="color:#f5c518;font-weight:600;">★ {{ (movie.rating or 0) | round(1) }}</span>
+                    {% if movie.year %}<span>{{ movie.year }}</span>{% endif %}
+                    {% if movie.language %}<span>{{ movie.language }}</span>{% endif %}
+                    {% if movie.genre %}<span>{{ movie.genre }}</span>{% endif %}
+                </div>
+
+                <p class="detail-description">{{ movie.description or 'No description available.' }}</p>
+
+                <div class="reviews-section">
+                    <div class="reviews-summary">
+                        <span class="reviews-avg">{{ average_rating | default(0) | round(1) }}</span>
+                        <div class="reviews-avg-details">
+                            <div class="reviews-stars" id="detailAvgStars">{{ '★' * ((average_rating | default(0)) | round(0) | int) }}{{ '☆' * (5 - ((average_rating | default(0)) | round(0) | int)) }}</div>
+                            <span class="reviews-count" id="detailReviewCount">{{ total_reviews | default(0) }} review{{ '' if (total_reviews | default(0)) == 1 else 's' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="review-form" id="reviewForm">
+                        <p class="review-form-label">Your rating</p>
+                        <div class="star-input" id="starInput">
+                            <span data-value="1">★</span>
+                            <span data-value="2">★</span>
+                            <span data-value="3">★</span>
+                            <span data-value="4">★</span>
+                            <span data-value="5">★</span>
+                        </div>
+                        <textarea id="reviewText" class="review-textarea" rows="3" placeholder="Share your thoughts about this movie..."></textarea>
+                        <button class="btn btn-primary" id="submitReviewBtn" onclick="submitReview()">Submit Review</button>
+                        <p class="review-note" id="reviewNote"></p>
+                    </div>
+
+                    <div class="review-list" id="reviewList">
+                        {% if reviews %}
+                            {% for review in reviews %}
+                                <div class="review-item">
+                                    <div class="review-item-head">
+                                        <span class="review-author">{{ review.first_name }} {{ review.last_name }}</span>
+                                        <span class="review-item-stars">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+                                    </div>
+                                    <p class="review-item-text">{{ review.review_text }}</p>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="review-empty">No reviews yet. Be the first to review this movie!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="modal-section-title">Similar Movies</h3>
+                    <div class="similar-grid">
+                        {% for similar in similar_movies %}
+                            <a href="/movie/{{ similar.id }}" class="similar-card">
+                                <img src="{{ similar.poster if similar.poster else '/static/images/no-poster.png' }}" alt="{{ similar.title }}">
+                                <div class="similar-card-title">{{ similar.title }}</div>
+                                <div class="similar-card-rating">★ {{ (similar.rating or 0) | round(1) }}</div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const movieId = {{ movie.id }};
+        let currentRating = 0;
+        let inWatchlist = {{ 'true' if in_watchlist else 'false' }};
+        let inFavorites = {{ 'true' if in_favorites else 'false' }};
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span style="color:var(--primary)">✓</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        async function recordWatchedMovie() {
+            try {
+                await fetch('/api/watched', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ movie_id: movieId })
+                });
+                return true;
+            } catch (err) {
+                console.error('Failed to record watched movie:', err);
+                return false;
+            }
+        }
+
+        async function openTrailer() {
+            try {
+                const response = await fetch(`/api/movies/${movieId}/media`);
+                const data = await response.json();
+                if (data.success && data.trailer_key) {
+                    window.open(`https://www.youtube.com/watch?v=${data.trailer_key}`, '_blank');
+                } else {
+                    const query = encodeURIComponent(`{{ movie.title }} trailer`);
+                    window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                    showToast('Trailer unavailable; opening YouTube search.');
+                }
+            } catch (err) {
+                console.error(err);
+                const query = encodeURIComponent(`{{ movie.title }} trailer`);
+                window.open(`https://www.youtube.com/results?search_query=${query}`, '_blank');
+                showToast('Trailer unavailable; opening YouTube search.');
+            } finally {
+                await recordWatchedMovie();
+            }
+        }
+
+        async function apiAdd(endpoint) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ movie_id: movieId })
+                });
+                return await response.json();
+            } catch (err) {
+                console.error(err);
+                return null;
+            }
+        }
+
+        async function toggleWatchlist() {
+            const endpoint = inWatchlist ? '/api/watchlist/remove' : '/api/watchlist';
+            const action = inWatchlist ? 'removed from' : 'added to';
+            const data = await apiAdd(endpoint);
+            if (data && data.success) {
+                inWatchlist = !inWatchlist;
+                const button = document.getElementById('watchlistBtn');
+                button.textContent = inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist';
+                button.classList.toggle('active', inWatchlist);
+                showToast(`Movie ${action} watchlist`);
+            } else {
+                showToast(data?.message || 'Could not update watchlist');
+            }
+        }
+
+        async function toggleFavorite() {
+            const endpoint = inFavorites ? '/api/favorites/remove' : '/api/favorites';
+            const action = inFavorites ? 'removed from' : 'added to';
+            const data = await apiAdd(endpoint);
+            if (data && data.success) {
+                inFavorites = !inFavorites;
+                const button = document.getElementById('favoriteBtn');
+                button.textContent = inFavorites ? 'Remove from Favorites' : 'Add to Favorites';
+                button.classList.toggle('active', inFavorites);
+                showToast(`Movie ${action} favorites`);
+            } else {
+                showToast(data?.message || 'Could not update favorites');
+            }
+        }
+
+        function highlightStars(value) {
+            currentRating = value;
+            document.querySelectorAll('#starInput span').forEach(span => {
+                const v = Number(span.dataset.value);
+                span.classList.toggle('filled', v <= value);
+            });
+        }
+
+        async function submitReview() {
+            const noteEl = document.getElementById('reviewNote');
+            const text = document.getElementById('reviewText').value.trim();
+            if (currentRating < 1) {
+                noteEl.textContent = 'Please select a star rating.';
+                return;
+            }
+            if (!text) {
+                noteEl.textContent = 'Please write a short review.';
+                return;
+            }
+            const submitBtn = document.getElementById('submitReviewBtn');
+            submitBtn.disabled = true;
+            noteEl.textContent = 'Submitting...';
+            try {
+                const response = await fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ movie_id: movieId, rating: currentRating, text })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    noteEl.textContent = 'Thanks! Your review was submitted and is awaiting approval.';
+                    document.getElementById('reviewText').value = '';
+                    submitBtn.disabled = false;
+                    showToast('Review submitted successfully.');
+                } else {
+                    submitBtn.disabled = false;
+                    noteEl.textContent = data.message || 'Something went wrong.';
+                }
+            } catch (err) {
+                console.error(err);
+                submitBtn.disabled = false;
+                noteEl.textContent = 'Something went wrong. Please try again.';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('#starInput span').forEach(span => {
+                span.addEventListener('click', () => highlightStars(Number(span.dataset.value)));
+                span.addEventListener('mouseenter', () => highlightStars(Number(span.dataset.value)));
+            });
+            document.getElementById('starInput').addEventListener('mouseleave', () => highlightStars(currentRating));
+            if (inWatchlist) {
+                document.getElementById('watchlistBtn').classList.add('active');
+            }
+            if (inFavorites) {
+                document.getElementById('favoriteBtn').classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
